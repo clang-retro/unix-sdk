@@ -295,6 +295,11 @@ jobs:
             ${{ matrix.run && 'qemu-system-x86' || '' }}
       - name: Build the sysroot
         run: ARCH=${{ matrix.arch }} WORK=$RUNNER_TEMP/build-haiku haiku/build-sysroot.sh sysroot/${{ matrix.triple }}
+      - name: Build ODBC
+        run: |
+          ARCH=${{ matrix.arch }} WORK=$RUNNER_TEMP/build-odbc haiku/build-odbc.sh sysroot/${{ matrix.triple }} odbc
+          ls -l odbc
+          test -f odbc/libsqlite3odbc.so
       - name: Find the newest Haiku image
         if: matrix.run
         id: image

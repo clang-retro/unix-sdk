@@ -13,13 +13,21 @@ for x86_64 programs, and the `x86_gcc2h` image for 32-bit programs.
 
 | Command | What it does |
 |---|---|
-| `haiku-vm.py serve IMAGE [--files DIR] [--shots DIR] [--port N] [--memory MB]` | starts Haiku and waits for commands |
+| `haiku-vm.py serve IMAGE [--files DIR] [--shots DIR] [--port N] [--memory MB] [--sound FILE.wav\|none]` | starts Haiku and waits for commands |
 | `haiku-vm.py exec [--port N] COMMAND` | runs COMMAND in Haiku, writes its output and exits with its status |
 | `haiku-vm.py shot [--port N] NAME` | writes a screenshot to `NAME.png` in the shots directory |
 | `haiku-vm.py stop [--port N]` | stops QEMU |
 | `haiku-vm.py run IMAGE SCRIPT [--files DIR] [--shots DIR]` | starts Haiku, runs the shell script SCRIPT, stops QEMU and exits with the status of the script |
 
 The default port is 8765.
+
+With `--sound`, the machine has an HD Audio sound card (`ich9-intel-hda`
+and `hda-duplex`). With a file name, QEMU writes the output of the card
+to that WAV file. QEMU's WAV driver has no input. With `none`, the card
+plays to nothing and has an input that gives silence.
+
+Note: Haiku gets no frames from the input of the HD Audio card of QEMU.
+Thus a program in Haiku cannot record in the virtual machine.
 
 ## How it works
 

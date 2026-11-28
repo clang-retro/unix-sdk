@@ -2,6 +2,7 @@
 # haiku-vm.py - runs Haiku in QEMU and runs commands in it from the host.
 #
 # Usage: haiku-vm.py serve IMAGE [--files DIR] [--shots DIR] [--port N]
+#                          [--memory MB] [--sound FILE.wav|none]
 #        haiku-vm.py exec [--port N] COMMAND
 #        haiku-vm.py shot [--port N] NAME
 #        haiku-vm.py stop [--port N]
@@ -231,8 +232,14 @@ class Handler(http.server.BaseHTTPRequestHandler):
         self.reply(200, out)
 
 
-def boot(image, port, files, shots, memory):
-    """Starts QEMU and the agent. Returns the QEMU process and the server."""
+def boot(image, port, files, shots, memory, sound=None):
+    """Starts QEMU and the agent. Returns the QEMU process and the server.
+
+    With sound, the machine has an HD Audio card whose output QEMU writes
+    to the WAV file of that path. QEMU's WAV driver has no input. With
+    sound "none", the card plays to nothing and records silence, so that
+    recording can be tested too.
+    """
     work = tempfile.mkdtemp(prefix="haiku-vm-")
     disk = os.path.join(work, "disk.img")
     shutil.copyfile(image, disk)
@@ -246,6 +253,9 @@ def boot(image, port, files, shots, memory):
         "-drive", "file=%s,format=raw,if=ide" % disk, "-display", "none", "-vga", "std",
         "-monitor", "unix:%s,server,nowait" % mon_path, "-serial", "file:%s" % serial,
         "-nic", "user,model=e1000"]
+    if sound:
+        dev = "none,id=snd" if sound == "none" else "wav,id=snd,path=%s" % os.path.abspath(sound)
+        cmd += ["-audiodev", dev, "-device", "ich9-intel-hda", "-device", "hda-duplex,audiodev=snd"]
     qemu = subprocess.Popen(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     mon = Monitor(mon_path)
     holder[0] = mon
@@ -367,7 +377,7 @@ def main(argv):
         client(port, "GET", "/stop", wait=0)
         return 0
     if cmd in ("serve", "run"):
-        qemu, server, work = boot(pos[0], port, files, shots, memory)
+        qemu, server, work = boot(pos[0], port, files, shots, memory, opt.get("sound"))
         status = 0
         try:
             if cmd == "run":
