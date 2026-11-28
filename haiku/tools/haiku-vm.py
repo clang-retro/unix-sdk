@@ -36,6 +36,7 @@ import sys
 import tempfile
 import threading
 import time
+import urllib.error
 import urllib.request
 
 DEFAULT_PORT = 8765
@@ -323,11 +324,24 @@ def options(argv):
     return pos, opt
 
 
-def client(port, method, path, data=None):
-    """Sends a request to a running "serve" and returns the body."""
-    req = urllib.request.Request("http://127.0.0.1:%d%s" % (port, path), data=data, method=method)
-    with urllib.request.urlopen(req, timeout=3600) as r:
-        return r.read()
+def client(port, method, path, data=None, wait=300):
+    """Sends a request to a running "serve" and returns the body.
+
+    A "serve" that started a moment ago listens only after it has copied
+    the image, so the request tries again for up to wait seconds while
+    the connection is refused.
+    """
+    end = time.time() + wait
+    while True:
+        req = urllib.request.Request("http://127.0.0.1:%d%s" % (port, path), data=data, method=method)
+        try:
+            with urllib.request.urlopen(req, timeout=3600) as r:
+                return r.read()
+        except urllib.error.URLError as e:
+            refused = isinstance(e.reason, ConnectionRefusedError)
+            if not refused or time.time() >= end:
+                raise
+            time.sleep(2)
 
 
 def main(argv):
@@ -350,7 +364,7 @@ def main(argv):
         sys.stdout.write(client(port, "GET", "/shot/" + pos[0]).decode())
         return 0
     if cmd == "stop":
-        client(port, "GET", "/stop")
+        client(port, "GET", "/stop", wait=0)
         return 0
     if cmd in ("serve", "run"):
         qemu, server, work = boot(pos[0], port, files, shots, memory)
