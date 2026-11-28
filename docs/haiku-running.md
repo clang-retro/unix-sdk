@@ -26,8 +26,9 @@ and `hda-duplex`). With a file name, QEMU writes the output of the card
 to that WAV file. QEMU's WAV driver has no input. With `none`, the card
 plays to nothing and has an input that gives silence.
 
-Note: Haiku gets no frames from the input of the HD Audio card of QEMU.
-Thus a program in Haiku cannot record in the virtual machine.
+Note: Haiku gets no frames from the input of the HD Audio card of QEMU,
+and a recording stops the output of the card too. Thus do not record in
+the virtual machine.
 
 ## How it works
 
@@ -52,6 +53,17 @@ screenshot:
     curl -s http://10.0.2.2:8765/shot/NAME
 
 The host writes `NAME.png` into the `--shots` directory.
+
+A job can also use the mouse (the PS/2 mouse of QEMU):
+
+    curl -s http://10.0.2.2:8765/input/move/DX/DY
+    curl -s http://10.0.2.2:8765/input/button/N
+
+`move` moves the mouse by DX and DY (from -4096 to 4096). Haiku
+accelerates the mouse, thus a program that must go to a point reads the
+position (`get_mouse`) and moves again. `button` sets the buttons that
+are held: bit 0 is the left button, bit 1 the right button and bit 2 the
+middle button. `button/0` releases all buttons.
 
 ## Requirements
 

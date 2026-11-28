@@ -17,7 +17,9 @@
 # can get files from the --files directory at http://10.0.2.2:PORT/files/
 # and can ask for a screenshot of the screen with
 # "curl http://10.0.2.2:PORT/shot/NAME". The host writes NAME.png into the
-# --shots directory with the QEMU monitor.
+# --shots directory with the QEMU monitor. A program in Haiku can move the
+# mouse by DX, DY with /input/move/DX/DY and set the buttons that are held
+# with /input/button/N (bit 0 the left button).
 #
 # "run" does "serve", runs SCRIPT (a file on the host) in Haiku, writes the
 # output, stops QEMU and exits with the status of the script.
@@ -197,6 +199,23 @@ class Handler(http.server.BaseHTTPRequestHandler):
             out = os.path.join(s.shots, name + ".png")
             s.monitor_holder[0].screendump(out)
             self.reply(200, (out + "\n").encode())
+        elif self.path.startswith("/input/"):
+            # The mouse, for a program in Haiku that drives it: a move by
+            # DX, DY (the PS/2 mouse; Haiku accelerates it) or the buttons
+            # held (bit 0 the left button).
+            parts = self.path[len("/input/"):].split("/")
+            try:
+                nums = [int(x) for x in parts[1:]]
+            except ValueError:
+                nums = None
+            if parts[0] == "move" and nums and len(nums) == 2 and all(abs(n) <= 4096 for n in nums):
+                s.monitor_holder[0].command("mouse_move %d %d" % (nums[0], nums[1]))
+            elif parts[0] == "button" and nums and len(nums) == 1 and 0 <= nums[0] <= 7:
+                s.monitor_holder[0].command("mouse_button %d" % nums[0])
+            else:
+                self.reply(404)
+                return
+            self.reply(200)
         elif self.path == "/stop":
             s.stop_requested.set()
             self.reply(200)
