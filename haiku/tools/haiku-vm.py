@@ -2,6 +2,7 @@
 # haiku-vm.py - runs Haiku in QEMU and runs commands in it from the host.
 #
 # Usage: haiku-vm.py serve IMAGE [--files DIR] [--shots DIR] [--port N]
+#                          [--memory MB] [--sound FILE.wav|none]
 #        haiku-vm.py exec [--port N] COMMAND
 #        haiku-vm.py shot [--port N] NAME
 #        haiku-vm.py stop [--port N]
@@ -16,7 +17,9 @@
 # can get files from the --files directory at http://10.0.2.2:PORT/files/
 # and can ask for a screenshot of the screen with
 # "curl http://10.0.2.2:PORT/shot/NAME". The host writes NAME.png into the
-# --shots directory with the QEMU monitor.
+# --shots directory with the QEMU monitor. A program in Haiku can move the
+# mouse by DX, DY with /input/move/DX/DY and set the buttons that are held
+# with /input/button/N (bit 0 the left button).
 #
 # "run" does "serve", runs SCRIPT (a file on the host) in Haiku, writes the
 # output, stops QEMU and exits with the status of the script.
@@ -196,6 +199,23 @@ class Handler(http.server.BaseHTTPRequestHandler):
             out = os.path.join(s.shots, name + ".png")
             s.monitor_holder[0].screendump(out)
             self.reply(200, (out + "\n").encode())
+        elif self.path.startswith("/input/"):
+            # The mouse, for a program in Haiku that drives it: a move by
+            # DX, DY (the PS/2 mouse; Haiku accelerates it) or the buttons
+            # held (bit 0 the left button).
+            parts = self.path[len("/input/"):].split("/")
+            try:
+                nums = [int(x) for x in parts[1:]]
+            except ValueError:
+                nums = None
+            if parts[0] == "move" and nums and len(nums) == 2 and all(abs(n) <= 4096 for n in nums):
+                s.monitor_holder[0].command("mouse_move %d %d" % (nums[0], nums[1]))
+            elif parts[0] == "button" and nums and len(nums) == 1 and 0 <= nums[0] <= 7:
+                s.monitor_holder[0].command("mouse_button %d" % nums[0])
+            else:
+                self.reply(404)
+                return
+            self.reply(200)
         elif self.path == "/stop":
             s.stop_requested.set()
             self.reply(200)
@@ -231,8 +251,14 @@ class Handler(http.server.BaseHTTPRequestHandler):
         self.reply(200, out)
 
 
-def boot(image, port, files, shots, memory):
-    """Starts QEMU and the agent. Returns the QEMU process and the server."""
+def boot(image, port, files, shots, memory, sound=None):
+    """Starts QEMU and the agent. Returns the QEMU process and the server.
+
+    With sound, the machine has an HD Audio card whose output QEMU writes
+    to the WAV file of that path. QEMU's WAV driver has no input. With
+    sound "none", the card plays to nothing and records silence, so that
+    recording can be tested too.
+    """
     work = tempfile.mkdtemp(prefix="haiku-vm-")
     disk = os.path.join(work, "disk.img")
     shutil.copyfile(image, disk)
@@ -246,6 +272,9 @@ def boot(image, port, files, shots, memory):
         "-drive", "file=%s,format=raw,if=ide" % disk, "-display", "none", "-vga", "std",
         "-monitor", "unix:%s,server,nowait" % mon_path, "-serial", "file:%s" % serial,
         "-nic", "user,model=e1000"]
+    if sound:
+        dev = "none,id=snd" if sound == "none" else "wav,id=snd,path=%s" % os.path.abspath(sound)
+        cmd += ["-audiodev", dev, "-device", "ich9-intel-hda", "-device", "hda-duplex,audiodev=snd"]
     qemu = subprocess.Popen(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     mon = Monitor(mon_path)
     holder[0] = mon
@@ -367,7 +396,7 @@ def main(argv):
         client(port, "GET", "/stop", wait=0)
         return 0
     if cmd in ("serve", "run"):
-        qemu, server, work = boot(pos[0], port, files, shots, memory)
+        qemu, server, work = boot(pos[0], port, files, shots, memory, opt.get("sound"))
         status = 0
         try:
             if cmd == "run":

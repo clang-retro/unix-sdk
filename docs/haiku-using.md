@@ -47,6 +47,31 @@ For `x86`, the files of the secondary architecture (`lib/x86`,
 primary architecture. The script removes the compiler programs of gcc,
 the debug files and the private headers. The result is about 80 MB.
 
+## ODBC
+
+HaikuPorts has the unixODBC driver manager, but no SQLite ODBC driver.
+This script gets unixODBC, its libraries and SQLite from HaikuPorts, and
+builds the SQLite 3 ODBC driver (sqliteodbc) from its source:
+
+    haiku/build-odbc.sh SYSROOT OUT
+
+| Variable | Default | Meaning |
+|---|---|---|
+| `ARCH` | `x86_64` | `x86_64`, or `x86` for the 32-bit hybrid release |
+| `BRANCH` | `master` | the branch of the repositories |
+| `WORK` | `./build-odbc-$ARCH` | the directory for the downloads |
+| `CC` | `clang` | the C compiler |
+
+SYSROOT is a sysroot from `build-sysroot.sh` for the same `ARCH`. OUT gets
+the shared libraries: `libodbc.so.2`, `libodbcinst.so.2`, `libltdl.so.7`,
+`libiconv.so.2`, `libsqlite3.so.0` and the driver `libsqlite3odbc.so`.
+Copy OUT to Haiku and add it to `LIBRARY_PATH`. A connection string gives
+the path of the driver:
+
+    Driver=/boot/home/odbc/libsqlite3odbc.so;Database=/boot/home/test.db
+
+The script does not change the installed system.
+
 ## Building programs
 
     clang++ --target=x86_64-unknown-haiku --sysroot=OUT -fuse-ld=lld \
