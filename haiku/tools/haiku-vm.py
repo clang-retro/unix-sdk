@@ -156,7 +156,9 @@ class Handler(http.server.BaseHTTPRequestHandler):
     """Answers the agent in Haiku and the "exec" client on the host."""
 
     def log_message(self, fmt, *args):
-        """Keeps the requests out of the output."""
+        """Writes the requests only when HAIKU_VM_DEBUG is set."""
+        if os.environ.get("HAIKU_VM_DEBUG"):
+            log(fmt % args)
 
     def reply(self, code, body=b"", kind="application/octet-stream"):
         """Sends a response with a body."""
@@ -287,24 +289,52 @@ def boot(image, port, files, shots, memory, sound=None):
     wait_for(serial, rb"first login script|default_deskbar_items", 900, qemu)
     time.sleep(30)
     # Terminal, through Tracker with the keyboard: the boot volume's icon
-    # on the Desktop, then system/apps/Terminal.
-    for name, pause in (("Haiku", 8), ("system", 8), ("apps", 8), ("Terminal", 15)):
-        mon.type(name)
-        time.sleep(1)
-        mon.key("alt-down")
-        time.sleep(pause)
-    mon.type("curl -s http://10.0.2.2:%d/agent.sh > /tmp/agent.sh && nohup sh /tmp/agent.sh > /dev/null 2>&1 &\n" % port)
-    time.sleep(3)
-    mon.type("exit\n")
-    # Closes the three Tracker windows that the way to Terminal opened.
-    time.sleep(5)
-    for _ in range(3):
-        mon.key("alt-w")
-        time.sleep(2)
-    if not server.agent_seen.wait(300):
+    # on the Desktop, then system/apps/Terminal. Without KVM, a step can be
+    # lost, so the way is tried again, with Command-O to open and longer
+    # pauses.
+    for attempt in range(3):
+        open_terminal(mon, port, "alt-down" if attempt == 0 else "alt-o", 1 + attempt)
+        seen = server.agent_seen.wait(150 + 150 * (attempt == 2))
+        if not seen and shots:
+            # The screen shows where the way to Terminal stopped.
+            os.makedirs(shots, exist_ok=True)
+            mon.screendump(os.path.join(shots, "boot-%d.png" % (attempt + 1)))
+        # Ends the shell (the agent goes on) and closes the windows that
+        # the way to Terminal opened.
+        if seen:
+            mon.type("exit\n")
+            time.sleep(5)
+        else:
+            log("the agent did not start; trying again")
+            for _ in range(3):
+                mon.key("esc")
+                time.sleep(1)
+        for _ in range(3 if seen else 4):
+            mon.key("alt-w")
+            time.sleep(2)
+        if seen:
+            break
+    else:
         raise RuntimeError("the agent in Haiku did not start")
     log("Haiku is ready")
     return qemu, server, work
+
+
+def open_terminal(mon, port, open_key, slow):
+    """Opens Terminal through Tracker and starts the agent in it.
+
+    open_key opens the selected icon. The pauses are slow times as long.
+    """
+    for name, pause in (("Haiku", 8), ("system", 8), ("apps", 8), ("Terminal", 15)):
+        mon.type(name)
+        time.sleep(1 * slow)
+        mon.key(open_key)
+        time.sleep(pause * slow)
+    # On the 32-bit image (x86_gcc2h), curl is only /bin/curl-x86: a link
+    # in non-packaged/bin, which is on the PATH, gives the name "curl".
+    mon.type("b=~/config/non-packaged/bin; [ -e /bin/curl ] || { mkdir -p $b; ln -sf /bin/curl-x86 $b/curl; hash -r; }\n")
+    time.sleep(2 * slow)
+    mon.type("curl -s http://10.0.2.2:%d/agent.sh > /tmp/agent.sh && nohup sh /tmp/agent.sh > /dev/null 2>&1 &\n" % port)
 
 
 def wait_for(path, pattern, timeout, proc):

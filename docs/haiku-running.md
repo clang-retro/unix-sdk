@@ -38,7 +38,13 @@ the virtual machine.
    shows, the tool pushes Enter to start the desktop.
 3. The tool opens Terminal with the keyboard (through the Tracker
    windows) and types one command. This command gets a small agent from
-   the host and starts it.
+   the host and starts it. On the 32-bit image (`x86_gcc2h`), the name
+   `curl` is not on the `PATH` (the program is `/bin/curl-x86`). Thus the
+   tool first makes the link `~/config/non-packaged/bin/curl`.
+   If the agent does not start in 150 seconds, the tool writes the screen
+   to `boot-N.png` in the `--shots` directory, closes the windows, and
+   tries again (3 times at most), with longer pauses. Set
+   `HAIKU_VM_DEBUG=1` to write each HTTP request to standard error.
 4. The agent asks the host for jobs over HTTP. QEMU's user network gives
    the host the address `10.0.2.2`. The agent runs each job with `sh` and
    sends the output and the exit status back to the host.
