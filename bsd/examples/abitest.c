@@ -7,6 +7,7 @@
 #include <errno.h>
 #include <fcntl.h>
 #include <setjmp.h>
+#include <signal.h>
 #include <stdarg.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -122,6 +123,10 @@ int main(int argc, char **argv) {
   struct stat st;
   CHECK(stat("abitest.txt", &st) == 0 && st.st_size == 25 &&
         S_ISREG(st.st_mode));
+  // The fields after the size and the times, which differ most between
+  // the structures of the BSD releases.
+  CHECK(st.st_nlink == 1 && st.st_mtime > 946684800 && st.st_blksize > 0);
+  CHECK(lstat("abitest.txt", &st) == 0 && st.st_size == 25);
   f = fopen("abitest.txt", "r");
   char line[64] = "";
   CHECK(f && fgets(line, sizeof line, f) && !strcmp(line, "line 1\n"));
@@ -150,6 +155,7 @@ int main(int argc, char **argv) {
   struct timeval tv;
   CHECK(gettimeofday(&tv, NULL) == 0 && tv.tv_sec >= t && tv.tv_usec < 1000000);
   CHECK(getpid() > 0);
+  CHECK(kill(getpid(), 0) == 0);
 
   // Low-level I/O and errors.
   int fd = open("abitest.bin", O_WRONLY | O_CREAT | O_TRUNC, 0644);
