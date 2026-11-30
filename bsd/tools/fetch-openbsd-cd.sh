@@ -25,7 +25,7 @@ for rel in "$@"; do
   if [ ! -s "$dir/$iso" ]; then
     got=
     for m in $MIRRORS; do
-      if curl -sSfL --retry 3 -o "$dir/$iso.part" "$m/$rel/i386/$iso"; then
+      if curl -sfL --retry 3 -o "$dir/$iso.part" "$m/$rel/i386/$iso"; then
         mv "$dir/$iso.part" "$dir/$iso"
         got=1
         break
