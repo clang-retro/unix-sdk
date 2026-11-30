@@ -1,5 +1,8 @@
 # unix-sdk
 
+[![built with clang-retro](https://clang-retro.github.io/assets/brand/badges/built-with.svg)](https://clang-retro.github.io/)
+[![target: UNIX](https://clang-retro.github.io/assets/brand/badges/unix.svg)](https://clang-retro.github.io/unix-sdk/)
+
 Sysroots, examples and tests for classic commercial UNIX systems, built with
 clang from [clang-retro/llvm](https://github.com/clang-retro/llvm). Each
 system has its own directory:
