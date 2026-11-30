@@ -2,7 +2,7 @@
 // a call into libbe (BString), to check the sysroot.
 //
 // Part of clang-retro unix-sdk.
-// SPDX-License-Identifier: AGPL-3.0-only
+// SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 #include <String.h>
 #include <stdio.h>
 

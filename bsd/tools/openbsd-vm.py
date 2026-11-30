@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# SPDX-License-Identifier: AGPL-3.0-only
+# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 # Copyright (c) 2026 clang-retro contributors
 """openbsd-vm: run static i386 OpenBSD programs on a real OpenBSD kernel.
 

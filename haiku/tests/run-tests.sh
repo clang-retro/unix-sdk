@@ -8,7 +8,7 @@
 # CXX is the compiler (default: clang++); it links with ld.lld.
 #
 # Part of clang-retro unix-sdk.
-# SPDX-License-Identifier: AGPL-3.0-only
+# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 set -eu
 here=$(cd "$(dirname "$0")/.." && pwd)
 SYSROOT=${SYSROOT:?set SYSROOT to the Haiku sysroot}

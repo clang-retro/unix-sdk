@@ -11,7 +11,7 @@
 # cache can use it as a key.
 #
 # Part of clang-retro unix-sdk.
-# SPDX-License-Identifier: AGPL-3.0-only
+# SPDX-License-Identifier: Apache-2.0 WITH LLVM-exception
 set -eu
 ARCH=${1:-x86_64}
 DIR=${2:-.}
