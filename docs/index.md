@@ -9,8 +9,8 @@ hide:
 
 ## Licenses and vendor files
 
-We wrote all of the files for this project. They are under the AGPL
-(refer to [License](license.md)), thus you can redistribute them. The C
+We wrote all of the files for this project. They are under the Apache
+License v2.0 with LLVM Exceptions (refer to [License](license.md)), thus you can redistribute them. The C
 library is [picolibc](https://github.com/clang-retro/picolibc). It has a
 layer for each system that makes the system calls directly. Thus static
 programs do not need files from the vendor.
