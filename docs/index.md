@@ -43,7 +43,7 @@ For x86, `ARCH=i386` and `i386-pc-solaris`, `-march=i486` and
 
 See [solaris/README.md](../solaris/README.md).
 
-## FreeBSD and NetBSD
+## FreeBSD, NetBSD and OpenBSD
 
     BIN=.../bin LLVM_SRC=llvm PICOLIBC_SRC=picolibc \
       bsd/build-sysroot.sh freebsd-sysroot
@@ -52,6 +52,8 @@ See [solaris/README.md](../solaris/README.md).
     cc -o bsdrun bsd/tools/bsdrun.c && ./bsdrun ./hello
 
 For NetBSD, `BSD=netbsd` and `i386-unknown-netbsd`, with `-fuse-ld=lld`.
+For OpenBSD, `BSD=openbsd` and `i386-unknown-openbsd`, with
+`-fuse-ld=lld`. Add `-no-pie` for OpenBSD 5.6 and earlier.
 
 See [bsd/README.md](../bsd/README.md).
 

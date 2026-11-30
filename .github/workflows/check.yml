@@ -1,7 +1,8 @@
-# Build the IRIX, Solaris, FreeBSD, NetBSD and Haiku sysroots with clang-retro's
-# clang and run the examples in qemu-irix (IRIX's three ABIs), qemu-solaris
-# and qemu-solarisx86 (32-bit SPARC and x86) and bsdrun (32-bit x86 FreeBSD
-# and NetBSD) and Haiku in QEMU, for every pull request and push.
+# Build the IRIX, Solaris, FreeBSD, NetBSD, OpenBSD and Haiku sysroots with
+# clang-retro's clang and run the examples in qemu-irix (IRIX's three
+# ABIs), qemu-solaris and qemu-solarisx86 (32-bit SPARC and x86), bsdrun
+# (32-bit x86 FreeBSD, NetBSD and OpenBSD), the kernels of OpenBSD 3.4 to
+# 8.0 in QEMU and Haiku in QEMU, for every pull request and push.
 #
 # clang comes from clang-retro/llvm's llvm-prebuilt release, which holds the
 # LLVM tools built from recent commits of its main branch; the newest Linux
@@ -37,7 +38,7 @@ jobs:
         with:
           persist-credentials: false
       - name: Shell syntax
-        run: for f in irix/*.sh irix/tests/*.sh irix/tools/*.sh solaris/*.sh solaris/tests/*.sh bsd/*.sh bsd/tests/*.sh haiku/*.sh haiku/tests/*.sh haiku/tools/*.sh; do sh -n "$f"; done
+        run: for f in irix/*.sh irix/tests/*.sh irix/tools/*.sh solaris/*.sh solaris/tests/*.sh bsd/*.sh bsd/tests/*.sh bsd/tools/*.sh haiku/*.sh haiku/tests/*.sh haiku/tools/*.sh; do sh -n "$f"; done
       - name: Install build tools
         run: |
           sudo apt-get update -q
@@ -125,7 +126,7 @@ jobs:
         with:
           persist-credentials: false
       - name: Shell syntax
-        run: for f in irix/*.sh irix/tests/*.sh irix/tools/*.sh solaris/*.sh solaris/tests/*.sh bsd/*.sh bsd/tests/*.sh haiku/*.sh haiku/tests/*.sh haiku/tools/*.sh; do sh -n "$f"; done
+        run: for f in irix/*.sh irix/tests/*.sh irix/tools/*.sh solaris/*.sh solaris/tests/*.sh bsd/*.sh bsd/tests/*.sh bsd/tools/*.sh haiku/*.sh haiku/tests/*.sh haiku/tools/*.sh; do sh -n "$f"; done
       - name: Install build tools
         run: |
           sudo apt-get update -q
@@ -206,6 +207,7 @@ jobs:
         include:
           - { bsd: freebsd, name: FreeBSD }
           - { bsd: netbsd, name: NetBSD }
+          - { bsd: openbsd, name: OpenBSD }
     env:
       BSD: ${{ matrix.bsd }}
     steps:
@@ -215,7 +217,8 @@ jobs:
       - name: Install build tools
         run: |
           sudo apt-get update -q
-          sudo apt-get install -y -q --no-install-recommends ninja-build cmake meson
+          sudo apt-get install -y -q --no-install-recommends ninja-build cmake meson \
+            ${{ matrix.bsd == 'openbsd' && 'qemu-system-x86 xorriso dosfstools' || '' }}
       - name: Get clang
         env:
           GH_TOKEN: ${{ github.token }}
@@ -257,6 +260,29 @@ jobs:
       - name: Tests
         run: |
           CC=$BIN/clang SYSROOT=$PWD/sysroot/i386-unknown-${{ matrix.bsd }} bsd/tests/run-tests.sh tests-out
+      # OpenBSD: the installer kernels of the releases that changed the
+      # system calls or what a static program needs (3.4, 3.6, 5.5, 5.7
+      # for static PIE, 5.9, 6.7, 7.1, 7.5 for pinned system calls, and
+      # the newest), from OpenBSD's mirrors.
+      - name: Restore the OpenBSD CDs
+        if: matrix.bsd == 'openbsd'
+        uses: actions/cache@v4
+        with:
+          path: ~/openbsd-cds
+          key: openbsd-cds-3.4-3.6-5.5-5.7-5.9-6.7-7.1-7.5-8.0
+      - name: Enable KVM
+        if: matrix.bsd == 'openbsd'
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Tests on OpenBSD kernels
+        if: matrix.bsd == 'openbsd'
+        timeout-minutes: 40
+        run: |
+          cds=$(bsd/tools/fetch-openbsd-cd.sh ~/openbsd-cds 3.4 3.6 5.5 5.7 5.9 6.7 7.1 7.5 8.0)
+          CC=$BIN/clang SYSROOT=$PWD/sysroot/i386-unknown-openbsd \
+            bsd/tests/run-openbsd-vm.sh tests-out/vm $cds
       - uses: actions/upload-artifact@v4
         with:
           name: i386-unknown-${{ matrix.bsd }}-sysroot

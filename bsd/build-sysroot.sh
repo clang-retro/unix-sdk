@@ -2,19 +2,19 @@
 # SPDX-License-Identifier: AGPL-3.0-only
 # Copyright (c) 2026 clang-retro contributors
 #
-# Build the FreeBSD or NetBSD sysroot for static programs on 32-bit x86:
+# Build the FreeBSD, NetBSD or OpenBSD sysroot for static programs on 32-bit x86:
 # picolibc with its BSD layer and the compiler-rt builtins, for the i486.
 #
 #   BIN=... LLVM_SRC=... PICOLIBC_SRC=... bsd/build-sysroot.sh OUT
 #
-#   BSD           freebsd (default) or netbsd
+#   BSD           freebsd (default), netbsd or openbsd
 #   BIN           directory with clang, llvm-ar and the other LLVM tools
 #                 (clang-retro/llvm, with the X86 back end)
 #   LLVM_SRC      clang-retro/llvm checkout (compiler-rt)
 #   PICOLIBC_SRC  clang-retro/picolibc checkout
 #   WORK          build directory (default: ./build-$BSD)
 #
-# OUT gets the layout clang's FreeBSD or NetBSD driver links against (pass
+# OUT gets the layout clang's FreeBSD, NetBSD or OpenBSD driver links against (pass
 # it with --sysroot):
 #
 #   usr/include/  picolibc's headers
@@ -25,6 +25,10 @@
 #                 NetBSD: crt0.o (the start code), libc.a with the builtins
 #                 in it (as on NetBSD itself), libm.a, and empty crti.o,
 #                 crtn.o, crtbegin.o and crtend.o.
+#                 OpenBSD: crt0.o and rcrt0.o (the start code, for
+#                 -no-pie and for the default static PIE), libc.a, libm.a,
+#                 libcompiler_rt.a (compiler-rt's builtins, as on OpenBSD
+#                 itself) and empty crtbegin.o and crtend.o.
 #
 # Everything in it can be redistributed. Nothing from either BSD is used.
 set -e
@@ -32,8 +36,8 @@ out=${1:?usage: build-sysroot.sh OUT}
 : "${BIN:?set BIN}" "${LLVM_SRC:?set LLVM_SRC}" "${PICOLIBC_SRC:?set PICOLIBC_SRC}"
 BSD=${BSD:-freebsd}
 case $BSD in
-freebsd|netbsd) ;;
-*) echo "BSD must be freebsd or netbsd" >&2; exit 1 ;;
+freebsd|netbsd|openbsd) ;;
+*) echo "BSD must be freebsd, netbsd or openbsd" >&2; exit 1 ;;
 esac
 WORK=${WORK:-$PWD/build-$BSD}
 mkdir -p "$out/usr/include" "$out/usr/lib" "$WORK"
@@ -63,6 +67,9 @@ for f in libc.a libm.a; do
 done
 if [ "$BSD" = netbsd ]; then
   cp "$pi/lib/crt1.o" "$out/usr/lib/crt0.o"
+elif [ "$BSD" = openbsd ]; then
+  cp "$pi/lib/crt1.o" "$out/usr/lib/crt0.o"
+  cp "$pi/lib/rcrt0.o" "$out/usr/lib/rcrt0.o"
 else
   cp "$pi/lib/crt1.o" "$out/usr/lib/crt1.o"
 fi
@@ -107,6 +114,10 @@ if [ "$BSD" = netbsd ]; then
   "$BIN/llvm-ar" q "$out/usr/lib/libc.a" "$bb"/objs/*
   "$BIN/llvm-ranlib" "$out/usr/lib/libc.a"
   crts="crti crtn crtbegin crtend"
+elif [ "$BSD" = openbsd ]; then
+  # OpenBSD's driver links -lcompiler_rt.
+  cp "$lib" "$out/usr/lib/libcompiler_rt.a"
+  crts="crtbegin crtend"
 else
   cp "$lib" "$out/usr/lib/libgcc.a"
   rm -f "$out/usr/lib/libgcc_eh.a"
