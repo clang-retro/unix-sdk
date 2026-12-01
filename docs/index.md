@@ -53,9 +53,11 @@ See [solaris/README.md](../solaris/README.md).
 
 For NetBSD, `BSD=netbsd` and `i386-unknown-netbsd`, with `-fuse-ld=lld`.
 For OpenBSD, `BSD=openbsd` and `i386-unknown-openbsd`, with
-`-fuse-ld=lld`. Add `-no-pie` for OpenBSD 5.6 and earlier.
+`-fuse-ld=lld`. Add `-no-pie` for OpenBSD 5.6 and earlier. For the other
+CPUs, set `TARGET` (for example `TARGET=x86_64-unknown-netbsd`) and give
+the CPU flags of [the targets table](bsd-using.md#the-targets).
 
-See [bsd/README.md](../bsd/README.md).
+See [Using the BSD SDK](bsd-using.md).
 
 ## Haiku
 
