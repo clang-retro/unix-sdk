@@ -1,0 +1,790 @@
+# The interfaces of the Single UNIX Specification, Version 2 (UNIX 98),
+# System Interfaces and Headers (XSH), Issue 5.
+# Source: https://pubs.opengroup.org/onlinepubs/7908799/xshix.html
+# and the SYNOPSIS section of the page of each interface.
+#
+# Each line is "i NAME HEADER..." (an interface and the headers that
+# declare it) or "h HEADER" (a header).
+# tools/completeness/fetch-unix98.py writes this file again.
+h aio.h
+h assert.h
+h cpio.h
+h ctype.h
+h dirent.h
+h dlfcn.h
+h errno.h
+h fcntl.h
+h float.h
+h fmtmsg.h
+h fnmatch.h
+h ftw.h
+h glob.h
+h grp.h
+h iconv.h
+h inttypes.h
+h iso646.h
+h langinfo.h
+h libgen.h
+h limits.h
+h locale.h
+h math.h
+h monetary.h
+h mqueue.h
+h ndbm.h
+h nl_types.h
+h poll.h
+h pthread.h
+h pwd.h
+h re_comp.h
+h regex.h
+h regexp.h
+h sched.h
+h search.h
+h semaphore.h
+h setjmp.h
+h signal.h
+h stdarg.h
+h stddef.h
+h stdio.h
+h stdlib.h
+h string.h
+h strings.h
+h stropts.h
+h sys/ipc.h
+h syslog.h
+h sys/mman.h
+h sys/msg.h
+h sys/resource.h
+h sys/sem.h
+h sys/shm.h
+h sys/stat.h
+h sys/statvfs.h
+h sys/time.h
+h sys/timeb.h
+h sys/times.h
+h sys/types.h
+h sys/uio.h
+h sys/utsname.h
+h sys/wait.h
+h tar.h
+h termios.h
+h time.h
+h ucontext.h
+h ulimit.h
+h unistd.h
+h utime.h
+h utmpx.h
+h varargs.h
+h wchar.h
+h wctype.h
+h wordexp.h
+i a64l stdlib.h
+i abort stdlib.h
+i abs stdlib.h
+i access unistd.h
+i acos math.h
+i acosh math.h
+i advance regexp.h
+i aio_cancel aio.h
+i aio_error aio.h
+i aio_fsync aio.h
+i aio_read aio.h
+i aio_return aio.h
+i aio_suspend aio.h
+i aio_write aio.h
+i alarm unistd.h
+i asctime time.h
+i asin math.h
+i asinh math.h
+i assert assert.h
+i atan math.h
+i atan2 math.h
+i atanh math.h
+i atexit stdlib.h
+i atof stdlib.h
+i atoi stdlib.h
+i atol stdlib.h
+i basename libgen.h
+i bcmp strings.h
+i bcopy strings.h
+i brk unistd.h
+i bsd_signal signal.h
+i bsearch stdlib.h
+i btowc stdio.h wchar.h
+i bzero strings.h
+i calloc stdlib.h
+i catclose nl_types.h
+i catgets nl_types.h
+i catopen nl_types.h
+i cbrt math.h
+i ceil math.h
+i cfgetispeed termios.h
+i cfgetospeed termios.h
+i cfsetispeed termios.h
+i cfsetospeed termios.h
+i chdir unistd.h
+i chmod sys/types.h sys/stat.h
+i chown sys/types.h unistd.h
+i chroot unistd.h
+i clearerr stdio.h
+i clock time.h
+i clock_getres time.h
+i clock_gettime time.h
+i clock_settime time.h
+i close unistd.h
+i closedir sys/types.h dirent.h
+i closelog syslog.h
+i compile regexp.h
+i confstr unistd.h
+i cos math.h
+i cosh math.h
+i creat sys/types.h sys/stat.h fcntl.h
+i crypt unistd.h
+i ctermid stdio.h
+i ctime time.h
+i cuserid stdio.h
+i daylight time.h
+i dbm_clearerr ndbm.h
+i dbm_close ndbm.h
+i dbm_delete ndbm.h
+i dbm_error ndbm.h
+i dbm_fetch ndbm.h
+i dbm_firstkey ndbm.h
+i dbm_nextkey ndbm.h
+i dbm_open ndbm.h
+i dbm_store ndbm.h
+i difftime time.h
+i dirname libgen.h
+i div stdlib.h
+i dlclose dlfcn.h
+i dlerror dlfcn.h
+i dlopen dlfcn.h
+i dlsym dlfcn.h
+i drand48 stdlib.h
+i dup unistd.h
+i dup2 unistd.h
+i _exit stdlib.h unistd.h
+i ecvt stdlib.h
+i encrypt unistd.h
+i endgrent grp.h
+i endpwent pwd.h
+i endutxent utmpx.h
+i environ
+i erand48 stdlib.h
+i erf math.h
+i erfc math.h
+i errno errno.h
+i execl unistd.h
+i execle unistd.h
+i execlp unistd.h
+i execv unistd.h
+i execve unistd.h
+i execvp unistd.h
+i exit stdlib.h
+i exp math.h
+i expm1 math.h
+i FD_CLR sys/time.h
+i fabs math.h
+i fattach stropts.h
+i fchdir unistd.h
+i fchmod sys/stat.h
+i fchown unistd.h
+i fclose stdio.h
+i fcntl sys/types.h unistd.h fcntl.h
+i fcvt stdlib.h
+i fdatasync unistd.h
+i fdetach stropts.h
+i fdopen stdio.h
+i feof stdio.h
+i ferror stdio.h
+i fflush stdio.h
+i ffs strings.h
+i fgetc stdio.h
+i fgetpos stdio.h
+i fgets stdio.h
+i fgetwc stdio.h wchar.h
+i fgetws stdio.h wchar.h
+i fileno stdio.h
+i flockfile stdio.h
+i floor math.h
+i fmod math.h
+i fmtmsg fmtmsg.h
+i fnmatch fnmatch.h
+i fopen stdio.h
+i fork sys/types.h unistd.h
+i fpathconf unistd.h
+i fprintf stdio.h
+i fputc stdio.h
+i fputs stdio.h
+i fputwc stdio.h wchar.h
+i fputws stdio.h wchar.h
+i fread stdio.h
+i free stdlib.h
+i freopen stdio.h
+i frexp math.h
+i fscanf stdio.h
+i fseek stdio.h
+i fseeko stdio.h
+i fsetpos stdio.h
+i fstat sys/types.h sys/stat.h
+i fstatvfs sys/statvfs.h
+i fsync unistd.h
+i ftell stdio.h
+i ftello stdio.h
+i ftime sys/timeb.h
+i ftok sys/ipc.h
+i ftruncate unistd.h
+i ftrylockfile stdio.h
+i ftw ftw.h
+i funlockfile stdio.h
+i fwide stdio.h wchar.h
+i fwprintf stdio.h wchar.h
+i fwrite stdio.h
+i fwscanf stdio.h wchar.h
+i gamma math.h
+i gcvt stdlib.h
+i getc stdio.h
+i getc_unlocked stdio.h
+i getchar stdio.h
+i getchar_unlocked stdio.h
+i getcontext ucontext.h
+i getcwd unistd.h
+i getdate time.h
+i getdtablesize unistd.h
+i getegid sys/types.h unistd.h
+i getenv stdlib.h
+i geteuid sys/types.h unistd.h
+i getgid sys/types.h unistd.h
+i getgrent grp.h
+i getgrgid sys/types.h grp.h
+i getgrnam sys/types.h grp.h
+i getgroups sys/types.h unistd.h
+i gethostid unistd.h
+i getitimer sys/time.h
+i getlogin unistd.h
+i getmsg stropts.h
+i getopt unistd.h
+i getpagesize unistd.h
+i getpass unistd.h
+i getpgid unistd.h
+i getpgrp sys/types.h unistd.h
+i getpid sys/types.h unistd.h
+i getpmsg stropts.h
+i getppid sys/types.h unistd.h
+i getpriority sys/resource.h
+i getpwent pwd.h
+i getpwnam sys/types.h pwd.h
+i getpwuid sys/types.h pwd.h
+i getrlimit sys/resource.h
+i getrusage sys/resource.h
+i gets stdio.h
+i getsid unistd.h
+i getsubopt stdlib.h
+i gettimeofday sys/time.h
+i getuid sys/types.h unistd.h
+i getutxent utmpx.h
+i getutxid utmpx.h
+i getutxline utmpx.h
+i getw stdio.h
+i getwc stdio.h wchar.h
+i getwchar wchar.h
+i getwd unistd.h
+i glob glob.h
+i globfree glob.h
+i gmtime time.h
+i grantpt stdlib.h
+i hcreate search.h
+i hdestroy search.h
+i hsearch search.h
+i hypot math.h
+i iconv iconv.h
+i iconv_close iconv.h
+i iconv_open iconv.h
+i ilogb math.h
+i index strings.h
+i initstate stdlib.h
+i insque search.h
+i ioctl stropts.h
+i isalnum ctype.h
+i isalpha ctype.h
+i isascii ctype.h
+i isastream stropts.h
+i isatty unistd.h
+i iscntrl ctype.h
+i isdigit ctype.h
+i isgraph ctype.h
+i islower ctype.h
+i isnan math.h
+i isprint ctype.h
+i ispunct ctype.h
+i isspace ctype.h
+i isupper ctype.h
+i iswalnum wctype.h
+i iswalpha wctype.h
+i iswcntrl wctype.h
+i iswctype wctype.h
+i iswdigit wctype.h
+i iswgraph wctype.h
+i iswlower wctype.h
+i iswprint wctype.h
+i iswpunct wctype.h
+i iswspace wctype.h
+i iswupper wctype.h
+i iswxdigit wctype.h
+i isxdigit ctype.h
+i j0 math.h
+i jrand48 stdlib.h
+i kill sys/types.h signal.h
+i killpg signal.h
+i _longjmp setjmp.h
+i l64a stdlib.h
+i labs stdlib.h
+i lchown unistd.h
+i lcong48 stdlib.h
+i ldexp math.h
+i ldiv stdlib.h
+i lfind search.h
+i lgamma math.h
+i link unistd.h
+i lio_listio aio.h
+i loc1 regexp.h
+i localeconv locale.h
+i localtime time.h
+i lockf unistd.h
+i locs regexp.h
+i log math.h
+i log10 math.h
+i log1p math.h
+i logb math.h
+i longjmp setjmp.h
+i lrand48 stdlib.h
+i lsearch search.h
+i lseek sys/types.h unistd.h
+i lstat sys/stat.h
+i makecontext ucontext.h
+i malloc stdlib.h
+i mblen stdlib.h
+i mbrlen wchar.h
+i mbrtowc wchar.h
+i mbsinit wchar.h
+i mbsrtowcs wchar.h
+i mbstowcs stdlib.h
+i mbtowc stdlib.h
+i memccpy string.h
+i memchr string.h
+i memcmp string.h
+i memcpy string.h
+i memmove string.h
+i memset string.h
+i mkdir sys/types.h sys/stat.h
+i mkfifo sys/types.h sys/stat.h
+i mknod sys/stat.h
+i mkstemp stdlib.h
+i mktemp stdlib.h
+i mktime time.h
+i mlock sys/mman.h
+i mlockall sys/mman.h
+i mmap sys/mman.h
+i modf math.h
+i mprotect sys/mman.h
+i mq_close mqueue.h
+i mq_getattr mqueue.h
+i mq_notify mqueue.h
+i mq_open mqueue.h
+i mq_receive mqueue.h
+i mq_send mqueue.h
+i mq_setattr mqueue.h
+i mq_unlink mqueue.h
+i mrand48 stdlib.h
+i msgctl sys/msg.h
+i msgget sys/msg.h
+i msgrcv sys/msg.h
+i msgsnd sys/msg.h
+i msync sys/mman.h
+i munlock sys/mman.h
+i munlockall sys/mman.h
+i munmap sys/mman.h
+i nanosleep time.h
+i nextafter math.h
+i nftw ftw.h
+i nice unistd.h
+i nl_langinfo langinfo.h
+i nrand48 stdlib.h
+i open sys/types.h sys/stat.h fcntl.h
+i opendir sys/types.h dirent.h
+i openlog syslog.h
+i optarg unistd.h
+i pathconf unistd.h
+i pause unistd.h
+i pclose stdio.h
+i perror stdio.h
+i pipe unistd.h
+i poll poll.h
+i popen stdio.h
+i pow math.h
+i pread unistd.h
+i printf stdio.h
+i pthread_atfork sys/types.h unistd.h
+i pthread_attr_destroy pthread.h
+i pthread_attr_getdetachstate pthread.h
+i pthread_attr_getguardsize pthread.h
+i pthread_attr_getinheritsched pthread.h
+i pthread_attr_getschedparam pthread.h
+i pthread_attr_getschedpolicy pthread.h
+i pthread_attr_getscope pthread.h
+i pthread_attr_getstackaddr pthread.h
+i pthread_attr_getstacksize pthread.h
+i pthread_attr_init pthread.h
+i pthread_attr_setdetachstate pthread.h
+i pthread_attr_setguardsize pthread.h
+i pthread_attr_setinheritsched pthread.h
+i pthread_attr_setschedparam pthread.h
+i pthread_attr_setschedpolicy pthread.h
+i pthread_attr_setscope pthread.h
+i pthread_attr_setstackaddr pthread.h
+i pthread_attr_setstacksize pthread.h
+i pthread_cancel pthread.h
+i pthread_cleanup_pop pthread.h
+i pthread_cleanup_push pthread.h
+i pthread_cond_broadcast pthread.h
+i pthread_cond_destroy pthread.h
+i pthread_cond_init pthread.h
+i pthread_cond_signal pthread.h
+i pthread_cond_timedwait pthread.h
+i pthread_cond_wait pthread.h
+i pthread_condattr_destroy pthread.h
+i pthread_condattr_getpshared pthread.h
+i pthread_condattr_init pthread.h
+i pthread_condattr_setpshared pthread.h
+i pthread_create pthread.h
+i pthread_detach pthread.h
+i pthread_equal pthread.h
+i pthread_exit pthread.h
+i pthread_getconcurrency pthread.h
+i pthread_getschedparam pthread.h
+i pthread_getspecific pthread.h
+i pthread_join pthread.h
+i pthread_key_create pthread.h
+i pthread_key_delete pthread.h
+i pthread_kill signal.h
+i pthread_mutex_destroy pthread.h
+i pthread_mutex_getprioceiling pthread.h
+i pthread_mutex_init pthread.h
+i pthread_mutex_lock pthread.h
+i pthread_mutex_setprioceiling pthread.h
+i pthread_mutex_trylock pthread.h
+i pthread_mutex_unlock pthread.h
+i pthread_mutexattr_destroy pthread.h
+i pthread_mutexattr_getprioceiling pthread.h
+i pthread_mutexattr_getprotocol pthread.h
+i pthread_mutexattr_getpshared pthread.h
+i pthread_mutexattr_gettype pthread.h
+i pthread_mutexattr_init pthread.h
+i pthread_mutexattr_setprioceiling pthread.h
+i pthread_mutexattr_setprotocol pthread.h
+i pthread_mutexattr_setpshared pthread.h
+i pthread_mutexattr_settype pthread.h
+i pthread_once pthread.h
+i pthread_rwlock_destroy pthread.h
+i pthread_rwlock_init pthread.h
+i pthread_rwlock_rdlock pthread.h
+i pthread_rwlock_tryrdlock pthread.h
+i pthread_rwlock_trywrlock pthread.h
+i pthread_rwlock_unlock pthread.h
+i pthread_rwlock_wrlock pthread.h
+i pthread_rwlockattr_destroy pthread.h
+i pthread_rwlockattr_getpshared pthread.h
+i pthread_rwlockattr_init pthread.h
+i pthread_rwlockattr_setpshared pthread.h
+i pthread_self pthread.h
+i pthread_setcancelstate pthread.h
+i pthread_setcanceltype pthread.h
+i pthread_setconcurrency pthread.h
+i pthread_setschedparam pthread.h
+i pthread_setspecific pthread.h
+i pthread_sigmask signal.h
+i pthread_testcancel pthread.h
+i ptsname stdlib.h
+i putc stdio.h
+i putc_unlocked stdio.h
+i putchar stdio.h
+i putchar_unlocked stdio.h
+i putenv stdlib.h
+i putmsg stropts.h
+i putpmsg stropts.h
+i puts stdio.h
+i pututxline utmpx.h
+i putw stdio.h
+i putwc stdio.h wchar.h
+i putwchar wchar.h
+i pwrite unistd.h
+i qsort stdlib.h
+i raise signal.h
+i rand stdlib.h
+i random stdlib.h
+i re_comp re_comp.h
+i re_exec re_comp.h
+i read unistd.h
+i readdir sys/types.h dirent.h
+i readlink unistd.h
+i readv sys/uio.h
+i realloc stdlib.h
+i realpath stdlib.h
+i regcmp libgen.h
+i regcomp sys/types.h regex.h
+i regerror sys/types.h regex.h
+i regex libgen.h
+i regexec sys/types.h regex.h
+i regexp regexp.h
+i regfree sys/types.h regex.h
+i remainder math.h
+i remove stdio.h
+i remque search.h
+i rename stdio.h
+i rewind stdio.h
+i rewinddir sys/types.h dirent.h
+i rindex strings.h
+i rint math.h
+i rmdir unistd.h
+i _setjmp setjmp.h
+i sbrk unistd.h
+i scalb math.h
+i scanf stdio.h
+i sched_get_priority_max sched.h
+i sched_get_priority_min sched.h
+i sched_getparam sched.h
+i sched_getscheduler sched.h
+i sched_rr_get_interval sched.h
+i sched_setparam sched.h
+i sched_setscheduler sched.h
+i sched_yield sched.h
+i seed48 stdlib.h
+i seekdir sys/types.h dirent.h
+i select sys/time.h
+i sem_close semaphore.h
+i sem_destroy semaphore.h
+i sem_getvalue semaphore.h
+i sem_init semaphore.h
+i sem_open semaphore.h
+i sem_post semaphore.h
+i sem_trywait semaphore.h
+i sem_unlink semaphore.h
+i sem_wait semaphore.h
+i semctl sys/sem.h
+i semget sys/sem.h
+i semop sys/sem.h
+i setbuf stdio.h
+i setcontext ucontext.h
+i setgid sys/types.h unistd.h
+i setgrent grp.h
+i setitimer sys/time.h
+i setjmp setjmp.h
+i setkey stdlib.h
+i setlocale locale.h
+i setlogmask syslog.h
+i setpgid sys/types.h unistd.h
+i setpgrp unistd.h
+i setpriority sys/resource.h
+i setpwent pwd.h
+i setregid unistd.h
+i setreuid unistd.h
+i setrlimit sys/resource.h
+i setsid sys/types.h unistd.h
+i setstate stdlib.h
+i setuid sys/types.h unistd.h
+i setutxent utmpx.h
+i setvbuf stdio.h
+i shm_open sys/mman.h
+i shm_unlink sys/mman.h
+i shmat sys/shm.h
+i shmctl sys/shm.h
+i shmdt sys/shm.h
+i shmget sys/shm.h
+i sigaction signal.h
+i sigaddset signal.h
+i sigaltstack signal.h
+i sigdelset signal.h
+i sigemptyset signal.h
+i sigfillset signal.h
+i sighold signal.h
+i sigignore signal.h
+i siginterrupt signal.h
+i sigismember signal.h
+i siglongjmp setjmp.h
+i signal signal.h
+i signgam math.h
+i sigpause signal.h
+i sigpending signal.h
+i sigprocmask signal.h
+i sigqueue sys/types.h signal.h
+i sigrelse signal.h
+i sigset signal.h
+i sigsetjmp setjmp.h
+i sigstack signal.h
+i sigsuspend signal.h
+i sigtimedwait signal.h
+i sigwait signal.h
+i sigwaitinfo signal.h
+i sin math.h
+i sinh math.h
+i sleep unistd.h
+i snprintf stdio.h
+i sprintf stdio.h
+i sqrt math.h
+i srand stdlib.h
+i srand48 stdlib.h
+i srandom stdlib.h
+i sscanf stdio.h
+i stat sys/types.h sys/stat.h
+i statvfs sys/statvfs.h
+i stderr stdio.h
+i stdin stdio.h
+i stdout stdio.h
+i step regexp.h
+i strcasecmp strings.h
+i strcat string.h
+i strchr string.h
+i strcmp string.h
+i strcoll string.h
+i strcpy string.h
+i strcspn string.h
+i strdup string.h
+i strerror string.h
+i strfmon monetary.h
+i strftime time.h
+i strlen string.h
+i strncasecmp strings.h
+i strncat string.h
+i strncmp string.h
+i strncpy string.h
+i strpbrk string.h
+i strptime time.h
+i strrchr string.h
+i strspn string.h
+i strstr string.h
+i strtod stdlib.h
+i strtok string.h
+i strtol stdlib.h
+i strtoul stdlib.h
+i strxfrm string.h
+i swab unistd.h
+i swapcontext ucontext.h
+i swprintf stdio.h wchar.h
+i swscanf stdio.h wchar.h
+i symlink unistd.h
+i sync unistd.h
+i sysconf unistd.h
+i syslog syslog.h
+i system stdlib.h
+i _tolower ctype.h
+i _toupper ctype.h
+i tan math.h
+i tanh math.h
+i tcdrain termios.h
+i tcflow termios.h
+i tcflush termios.h
+i tcgetattr termios.h
+i tcgetpgrp sys/types.h unistd.h
+i tcgetsid termios.h
+i tcsendbreak termios.h
+i tcsetattr termios.h
+i tcsetpgrp sys/types.h unistd.h
+i tdelete search.h
+i telldir dirent.h
+i tempnam stdio.h
+i tfind search.h
+i time time.h
+i timer_create time.h signal.h
+i timer_delete time.h
+i timer_getoverrun time.h
+i timer_gettime time.h
+i timer_settime time.h
+i times sys/times.h
+i timezone time.h
+i tmpfile stdio.h
+i tmpnam stdio.h
+i toascii ctype.h
+i tolower ctype.h
+i toupper ctype.h
+i towctrans wctype.h
+i towlower wctype.h
+i towupper wctype.h
+i truncate unistd.h
+i tsearch search.h
+i ttyname unistd.h
+i ttyname_r unistd.h
+i ttyslot stdlib.h
+i twalk search.h
+i tzname time.h
+i tzset time.h
+i ualarm unistd.h
+i ulimit ulimit.h
+i umask sys/types.h sys/stat.h
+i uname sys/utsname.h
+i ungetc stdio.h
+i ungetwc stdio.h wchar.h
+i unlink unistd.h
+i unlockpt stdlib.h
+i usleep unistd.h
+i utime sys/types.h utime.h
+i utimes sys/time.h
+i va_arg stdarg.h
+i va_end stdarg.h
+i va_start stdarg.h
+i valloc stdlib.h
+i vfork unistd.h
+i vfprintf stdarg.h stdio.h
+i vfwprintf stdarg.h stdio.h wchar.h
+i vprintf stdarg.h stdio.h
+i vsnprintf stdarg.h stdio.h
+i vsprintf stdarg.h stdio.h
+i vswprintf stdarg.h stdio.h wchar.h
+i vwprintf stdarg.h stdio.h wchar.h
+i wait sys/types.h sys/wait.h
+i wait3 sys/wait.h
+i waitid sys/wait.h
+i waitpid sys/types.h sys/wait.h
+i wcrtomb wchar.h
+i wcscat wchar.h
+i wcschr wchar.h
+i wcscmp wchar.h
+i wcscoll wchar.h
+i wcscpy wchar.h
+i wcscspn wchar.h
+i wcsftime wchar.h
+i wcslen wchar.h
+i wcsncat wchar.h
+i wcsncmp wchar.h
+i wcsncpy wchar.h
+i wcspbrk wchar.h
+i wcsrchr wchar.h
+i wcsrtombs wchar.h
+i wcsspn wchar.h
+i wcsstr wchar.h
+i wcstod wchar.h
+i wcstok wchar.h
+i wcstol wchar.h
+i wcstombs stdlib.h
+i wcstoul wchar.h
+i wcswcs wchar.h
+i wcswidth wchar.h
+i wcsxfrm wchar.h
+i wctob stdio.h wchar.h
+i wctomb stdlib.h
+i wctrans wctype.h
+i wctype wctype.h
+i wcwidth wchar.h
+i wmemchr wchar.h
+i wmemcmp wchar.h
+i wmemcpy wchar.h
+i wmemmove wchar.h
+i wmemset wchar.h
+i wordexp wordexp.h
+i wordfree wordexp.h
+i wprintf stdio.h wchar.h
+i write unistd.h
+i writev unistd.h sys/uio.h
+i wscanf stdio.h wchar.h
+i y0 math.h
+i y1 math.h
+i yn math.h

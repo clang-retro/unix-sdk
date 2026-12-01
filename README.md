@@ -16,6 +16,9 @@ Each system has its own directory:
 
 SCO UnixWare and OpenServer are next.
 
+Completeness: IRIX 51%, Solaris 51%, BSDs 51%, Haiku 88% of the UNIX 98
+interfaces. Refer to [Completeness](docs/completeness.md).
+
 ## Quick start
 
     BIN=.../bin LLVM_SRC=llvm PICOLIBC_SRC=picolibc \

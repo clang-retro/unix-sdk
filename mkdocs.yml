@@ -42,6 +42,7 @@ nav:
       - "Overview": haiku.md
       - "Using the SDK": haiku-using.md
       - "Running programs": haiku-running.md
+  - "Completeness": completeness.md
   - "Contributing": contributing.md
   - "License": license.md
   - "All clang-retro projects": https://clang-retro.github.io/
