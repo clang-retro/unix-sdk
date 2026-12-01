@@ -58,10 +58,11 @@ SYSTEMS = {
     # NetBSD/evbmips on the MIPS Malta board. QEMU does not set the PCI
     # interrupt routing that YAMON sets, so the USB controller and the
     # network card make the kernel stop: they are disabled (boot -c and
-    # -nic none). The 4Kc has no FPU; NetBSD emulates it.
+    # -nic none). The console is the serial line, thus QEMU gets no VGA
+    # card (-vga none). The 4Kc has no FPU; NetBSD emulates it.
     "netbsd-mipsel": {
         "qemu": ["qemu-system-mipsel", "-M", "malta", "-cpu", "4Kc", "-m", "256",
-                 "-nic", "none", "-kernel", "{media}", "-append", "-c"],
+                 "-nic", "none", "-vga", "none", "-kernel", "{media}", "-append", "-c"],
         "boot": [(r"uc> ", "disable uhci\n"), (r"uc> ", "quit\n")] + NETBSD_SYSINST,
         "tmp": "mount -t tmpfs tmpfs /tmp",
     },

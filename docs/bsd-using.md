@@ -33,6 +33,8 @@ Notes on the CPUs:
   necessary, because the small model reaches only 32 KB. `long double`
   is the same as `double`. NetBSD's own `long double` has 96 bits, thus
   do not give a `long double` to code that NetBSD's compiler built.
+- SPARC: `long double` is the same as `double`, as on NetBSD/sparc and
+  OpenBSD/sparc.
 - MIPS: the code uses the o32 ABI and is not position-independent.
   `-mllvm -enable-shrink-wrap=false` prevents a crash of clang on some
   MIPS I code. The code uses the FPU. NetBSD emulates the FPU on CPUs
