@@ -2,7 +2,8 @@
 # clang-retro's clang and run the examples in qemu-irix (IRIX's three
 # ABIs), qemu-solaris and qemu-solarisx86 (32-bit SPARC and x86), bsdrun
 # (32-bit x86 FreeBSD, NetBSD and OpenBSD), the kernels of OpenBSD 3.4 to
-# 8.0 in QEMU and Haiku in QEMU, for every pull request and push.
+# 8.0, FreeBSD and NetBSD on x86-64, NetBSD on 68k and MIPS, and Haiku in
+# QEMU, for every pull request and push. The other BSD CPUs are built only.
 #
 # clang comes from clang-retro/llvm's llvm-prebuilt release, which holds the
 # LLVM tools built from recent commits of its main branch; the newest Linux
@@ -292,6 +293,109 @@ jobs:
         if: failure()
         with:
           name: ${{ matrix.bsd }}-tests-out
+          path: tests-out/
+          retention-days: 7
+
+  # The other CPUs of the BSDs: build the sysroot and the examples, and run
+  # them on the real kernel of the BSD in QEMU (tools/bsd-vm.py) where QEMU
+  # can boot it. The installers come from the BSDs' mirrors.
+  bsd-cpus:
+    name: ${{ matrix.target }}
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { target: x86_64-unknown-freebsd, system: freebsd-x86_64, qemu: qemu-system-x86 }
+          - { target: x86_64-unknown-netbsd, system: netbsd-x86_64, qemu: qemu-system-x86 }
+          - { target: x86_64-unknown-openbsd }
+          - { target: powerpc-unknown-freebsd }
+          - { target: powerpc-unknown-netbsd }
+          - { target: powerpc-unknown-openbsd }
+          - { target: m68k-unknown-netbsd, system: netbsd-m68k, qemu: qemu-system-misc }
+          - { target: sparc-unknown-netbsd }
+          - { target: sparc-unknown-openbsd }
+          - { target: mips-unknown-netbsd }
+          - { target: mipsel-unknown-netbsd, system: netbsd-mipsel, qemu: qemu-system-mips }
+    env:
+      TARGET: ${{ matrix.target }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Install build tools
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q --no-install-recommends ninja-build cmake meson ${{ matrix.qemu }}
+      - name: Get clang
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          asset=$(gh api repos/clang-retro/llvm/releases/tags/llvm-prebuilt --jq \
+            '[.assets[] | select(.name | startswith("llvm-linux-"))] | sort_by(.created_at) | last | .name')
+          echo "Using $asset"
+          gh release download llvm-prebuilt -R clang-retro/llvm -p "$asset" -O llvm.tar.zst
+          mkdir -p "$RUNNER_TEMP/llvm"
+          tar --zstd -xf llvm.tar.zst -C "$RUNNER_TEMP/llvm"
+          rm llvm.tar.zst
+          echo "BIN=$RUNNER_TEMP/llvm/bin" >> "$GITHUB_ENV"
+          sha=${asset#llvm-linux-}
+          echo "LLVM_SHA=${sha%%-*}" >> "$GITHUB_ENV"
+          "$RUNNER_TEMP/llvm/bin/clang" --version
+      - name: Get compiler-rt's builtins
+        uses: actions/checkout@v4
+        with:
+          repository: clang-retro/llvm
+          ref: ${{ env.LLVM_SHA }}
+          path: llvm
+          sparse-checkout: |
+            compiler-rt/lib/builtins
+            compiler-rt/cmake
+            compiler-rt/include
+            cmake
+            llvm/cmake
+          persist-credentials: false
+      - name: Get picolibc
+        uses: actions/checkout@v4
+        with:
+          repository: clang-retro/picolibc
+          path: picolibc
+          persist-credentials: false
+      - name: Build the sysroot
+        run: |
+          LLVM_SRC=$PWD/llvm PICOLIBC_SRC=$PWD/picolibc WORK=$RUNNER_TEMP/build-bsd \
+            bsd/build-sysroot.sh sysroot/$TARGET
+      - name: Build the examples
+        if: ${{ !matrix.system }}
+        run: CC=$BIN/clang SYSROOT=$PWD/sysroot/$TARGET bsd/tests/run-vm.sh tests-out
+      - name: Restore the installer
+        if: ${{ matrix.system }}
+        uses: actions/cache@v4
+        with:
+          path: ~/bsd-media
+          key: bsd-media-${{ matrix.system }}-${{ hashFiles('bsd/tools/fetch-bsd-media.sh') }}
+      - name: Enable KVM
+        if: ${{ matrix.system }}
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Tests on the real kernel
+        if: ${{ matrix.system }}
+        timeout-minutes: 60
+        run: |
+          media=$(bsd/tools/fetch-bsd-media.sh ${{ matrix.system }} ~/bsd-media)
+          CC=$BIN/clang SYSROOT=$PWD/sysroot/$TARGET BSD_VM_TIMEOUT=3000 \
+            bsd/tests/run-vm.sh tests-out ${{ matrix.system }} "$media"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.target }}-sysroot
+          path: sysroot/
+          retention-days: 7
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: ${{ matrix.target }}-tests-out
           path: tests-out/
           retention-days: 7
 
