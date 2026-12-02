@@ -74,6 +74,7 @@ for o in -O0 -O2 -Os; do
 done
 add hello 0 "Hello, world from ./hello! 42 123456789 3.25" "$here/examples/hello.c" -O2
 add exit3 3 "" "$out/exit3.c" -O2
+add posixtest 0 "posixtest: done, 0 failures" "$here/../examples/posixtest.c" -O2
 
 [ -n "$system" ] || exit $fail
 

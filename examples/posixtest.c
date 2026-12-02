@@ -164,15 +164,25 @@ test_threads(void)
     sem_destroy(&sem);
 }
 
-/* Find this program in the current directory. */
+/* The directory of this program. */
+static char dir[1024] = ".";
+
+/* Find this program in its directory. */
 static void
 test_dir(char *argv0)
 {
-    DIR           *d = opendir(".");
+    const char    *slash = strrchr(argv0, '/');
+    const char    *base = slash ? slash + 1 : argv0;
+    DIR           *d;
     struct dirent *e;
-    const char    *base = strrchr(argv0, '/') ? strrchr(argv0, '/') + 1 : argv0;
     int            found = 0;
     char           cwd[1024];
+
+    if (slash && slash != argv0 && (size_t)(slash - argv0) < sizeof(dir)) {
+        memcpy(dir, argv0, (size_t)(slash - argv0));
+        dir[slash - argv0] = '\0';
+    }
+    d = opendir(dir);
 
     check("opendir", d != NULL);
     while (d && (e = readdir(d)))
@@ -240,24 +250,39 @@ uc_func(int a, int b)
     swapcontext(&func_uc, &main_uc);
 }
 
-/* Switch to a function on its own stack and back. */
+/* Switch to a function on its own stack and back. OpenBSD stops a
+ * program whose stack is not MAP_STACK memory, thus the stack comes
+ * from mmap when the system can map memory. */
 static void
-test_ucontext(void)
+test_ucontext(int use_mmap)
 {
     static char stack[16384];
+    char       *sp = stack;
+#ifdef MAP_STACK
+    if (use_mmap) {
+        sp = mmap(NULL, sizeof(stack), PROT_READ | PROT_WRITE,
+                  MAP_PRIVATE | MAP_ANONYMOUS | MAP_STACK, -1, 0);
+        if (sp == MAP_FAILED)
+            sp = stack;
+    }
+#else
+    (void)use_mmap;
+#endif
     getcontext(&func_uc);
-    func_uc.uc_stack.ss_sp = stack;
+    func_uc.uc_stack.ss_sp = sp;
     func_uc.uc_stack.ss_size = sizeof(stack);
     func_uc.uc_link = &main_uc;
     makecontext(&func_uc, (void (*)(void))uc_func, 2, 40, 2);
     check("swapcontext", swapcontext(&main_uc, &func_uc) == 0 && uc_ran == 42);
 }
 
-/* Library calls that use the system calls. */
+/* Library calls that use the system calls. glob looks in the directory
+ * of this program, because the current directory can be empty. */
 static void
 test_library(void)
 {
     struct utsname u;
+    char           pat[1040];
     glob_t         g;
     wordexp_t      w;
     jmp_buf        jb;
@@ -265,7 +290,8 @@ test_library(void)
 
     check("uname", uname(&u) == 0 && u.sysname[0]);
     printf("     %s %s %s\n", u.sysname, u.release, u.machine);
-    check("glob", glob("*", 0, NULL, &g) == 0 && g.gl_pathc > 0);
+    snprintf(pat, sizeof(pat), "%s/*", dir);
+    check("glob", glob(pat, 0, NULL, &g) == 0 && g.gl_pathc > 0);
     globfree(&g);
     check("wordexp", wordexp("a 'b c' d", &w, 0) == 0 && w.we_wordc == 3
                          && !strcmp(w.we_wordv[1], "b c"));
@@ -304,7 +330,7 @@ main(int argc, char **argv)
         test_mmap();
     test_time();
     test_select();
-    test_ucontext();
+    test_ucontext(!has_arg(argc, argv, "nommap"));
     test_library();
     printf("posixtest: done, %d failures\n", failures);
     return failures != 0;

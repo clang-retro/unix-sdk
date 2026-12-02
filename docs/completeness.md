@@ -9,27 +9,28 @@ supplies. It also tells how to measure the value again.
 |---|---|---:|---:|---:|
 | IRIX 5.3 and 6.x | picolibc with its IRIX layer | 709 of 710 | 71 of 72 | **99%** |
 | Solaris 2.5 to 11.4 | picolibc with its Solaris layer | 709 of 710 | 71 of 72 | **99%** |
-| FreeBSD, NetBSD and OpenBSD | picolibc with its BSD layer | 369 of 710 | 49 of 72 | **51%** |
+| FreeBSD, NetBSD and OpenBSD | picolibc with its BSD layer | 709 of 710 | 71 of 72 | **99%** |
 | Haiku R1 | Haiku's own packages | 626 of 710 | 58 of 72 | **88%** |
 
 The completeness value is the percentage of the interfaces that are
 present. The headers are for information only.
 
-The IRIX and Solaris values are the same. The two layers of picolibc
-use the same System V Release 4 code (`libos/unix`), and the remainder
-of the C library is the same code. The BSD layer does not use
-`libos/unix` yet. Thus its value is lower.
+The IRIX, Solaris and BSD values are the same. The layers of picolibc
+use the same generic UNIX code (`libos/unix`), and the remainder of
+the C library is the same code. IRIX and Solaris use the System V
+Release 4 system calls of `libos/unix`. The BSDs use the BSD system
+calls of `libos/bsd`.
 
 The Haiku sysroot contains the headers and libraries of Haiku itself.
 Thus 88% is the UNIX 98 coverage of Haiku, not a gap in this SDK.
 
-Date of measurement: 2 December 2026 (IRIX and Solaris), 1 December
-2026 (the BSDs and Haiku). The tools were:
+Date of measurement: 2 December 2026 (IRIX, Solaris and the BSDs),
+1 December 2026 (Haiku). The tools were:
 
 - clang from the `llvm-prebuilt` release of clang-retro/llvm, commit
   `2246ac1e1e3a`.
-- clang-retro/picolibc, commit `a2443ec` (the BSDs) and pull request
-  #60 (IRIX and Solaris).
+- clang-retro/picolibc, pull requests #60 (IRIX and Solaris) and #61
+  (the BSDs).
 - Haiku packages `haiku-r1~beta6_hrev60523-1` and `gcc-15.3.0_2026_10_11-2`
   (x86_64).
 
@@ -137,7 +138,7 @@ update this page and the value in the README file.
 
 ## What is missing
 
-The IRIX and Solaris sysroots do not have these parts of UNIX 98:
+The IRIX, Solaris and BSD sysroots do not have these parts of UNIX 98:
 
 - `varargs.h`. The clang resource directory has a `varargs.h` that
   stops the compilation with an error. Thus a sysroot cannot supply it.
@@ -146,20 +147,7 @@ The IRIX and Solaris sysroots do not have these parts of UNIX 98:
   manual page, not an interface. The tool counts it as missing.
 
 Some interfaces are present but operate in a limited mode. Refer to
-the "Not there yet" sections of the IRIX and Solaris pages.
-
-The BSD sysroots do not have these parts of UNIX 98:
-
-- Processes: `fork`, `exec`, `wait`, `pipe`, `dup`.
-- Users and groups: `getuid`, `setuid` and the related calls.
-- Signals: `sigaction` and the related calls. Only `signal` and `raise`
-  operate.
-- Directories: `opendir`, `readdir` and the related calls. `getcwd`.
-- Terminals: `termios.h`.
-- Threads: `pthread.h`, `semaphore.h`, `sched.h`.
-- Memory: `mmap` and the related calls.
-- IPC: message queues, semaphores and shared memory.
-- Other: `uname`, `poll`, `select`, `syslog`, `dlopen`, `ucontext.h`.
+the "Not there yet" sections of the IRIX, Solaris and BSD pages.
 
 Haiku does not have these parts of UNIX 98:
 
@@ -174,70 +162,70 @@ Haiku does not have these parts of UNIX 98:
 The columns show the number of interfaces in the group, and the number
 that each sysroot supplies.
 
-| Header | Interfaces | IRIX, Solaris | BSDs | Haiku |
-|---|---:|---:|---:|---:|
-| (no header: `environ`) | 1 | 1 | 1 | 1 |
-| `aio.h` | 8 | 8 | 0 | 0 |
-| `assert.h` | 1 | 1 | 1 | 1 |
-| `ctype.h` | 17 | 17 | 17 | 17 |
-| `dirent.h` | 6 | 6 | 0 | 6 |
-| `dlfcn.h` | 4 | 4 | 0 | 4 |
-| `errno.h` | 1 | 1 | 1 | 1 |
-| `fcntl.h` | 3 | 3 | 2 | 3 |
-| `fmtmsg.h` | 1 | 1 | 0 | 0 |
-| `fnmatch.h` | 1 | 1 | 1 | 1 |
-| `ftw.h` | 2 | 2 | 0 | 2 |
-| `glob.h` | 2 | 2 | 0 | 2 |
-| `grp.h` | 5 | 5 | 5 | 5 |
-| `iconv.h` | 3 | 3 | 3 | 0 |
-| `langinfo.h` | 1 | 1 | 1 | 1 |
-| `libgen.h` | 4 | 4 | 2 | 2 |
-| `locale.h` | 2 | 2 | 2 | 2 |
-| `math.h` | 45 | 45 | 45 | 44 |
-| `monetary.h` | 1 | 1 | 1 | 1 |
-| `mqueue.h` | 8 | 8 | 0 | 0 |
-| `ndbm.h` | 9 | 9 | 9 | 0 |
-| `nl_types.h` | 3 | 3 | 0 | 3 |
-| `poll.h` | 1 | 1 | 0 | 1 |
-| `pthread.h` | 77 | 77 | 0 | 71 |
-| `pwd.h` | 5 | 5 | 5 | 5 |
-| `re_comp.h` | 2 | 2 | 0 | 0 |
-| `regex.h` | 4 | 4 | 4 | 4 |
-| `regexp.h` | 6 | 5 | 0 | 0 |
-| `sched.h` | 8 | 8 | 0 | 3 |
-| `search.h` | 11 | 11 | 7 | 11 |
-| `semaphore.h` | 9 | 9 | 0 | 9 |
-| `setjmp.h` | 6 | 6 | 4 | 6 |
-| `signal.h` | 29 | 29 | 9 | 27 |
-| `stdarg.h` | 3 | 3 | 3 | 3 |
-| `stdio.h` | 64 | 64 | 57 | 62 |
-| `stdlib.h` | 57 | 57 | 47 | 55 |
-| `string.h` | 24 | 24 | 24 | 24 |
-| `strings.h` | 8 | 8 | 8 | 8 |
-| `stropts.h` | 8 | 8 | 0 | 0 |
-| `sys/ipc.h` | 1 | 1 | 0 | 1 |
-| `sys/mman.h` | 10 | 10 | 0 | 8 |
-| `sys/msg.h` | 4 | 4 | 0 | 4 |
-| `sys/resource.h` | 5 | 5 | 0 | 5 |
-| `sys/sem.h` | 3 | 3 | 0 | 3 |
-| `sys/shm.h` | 4 | 4 | 0 | 0 |
-| `sys/stat.h` | 9 | 9 | 4 | 9 |
-| `sys/statvfs.h` | 2 | 2 | 0 | 2 |
-| `sys/time.h` | 6 | 6 | 2 | 6 |
-| `sys/timeb.h` | 1 | 1 | 0 | 1 |
-| `sys/times.h` | 1 | 1 | 0 | 1 |
-| `sys/uio.h` | 2 | 2 | 0 | 2 |
-| `sys/utsname.h` | 1 | 1 | 0 | 1 |
-| `sys/wait.h` | 4 | 4 | 0 | 3 |
-| `syslog.h` | 4 | 4 | 0 | 4 |
-| `termios.h` | 11 | 11 | 0 | 11 |
-| `time.h` | 23 | 23 | 14 | 22 |
-| `ucontext.h` | 4 | 4 | 0 | 0 |
-| `ulimit.h` | 1 | 1 | 0 | 0 |
-| `unistd.h` | 83 | 83 | 19 | 79 |
-| `utime.h` | 1 | 1 | 0 | 1 |
-| `utmpx.h` | 6 | 6 | 0 | 6 |
-| `wchar.h` | 55 | 55 | 54 | 55 |
-| `wctype.h` | 17 | 17 | 17 | 17 |
-| `wordexp.h` | 2 | 2 | 0 | 0 |
+| Header | Interfaces | IRIX, Solaris, BSDs | Haiku |
+|---|---:|---:|---:|
+| (no header: `environ`) | 1 | 1 | 1 |
+| `aio.h` | 8 | 8 | 0 |
+| `assert.h` | 1 | 1 | 1 |
+| `ctype.h` | 17 | 17 | 17 |
+| `dirent.h` | 6 | 6 | 6 |
+| `dlfcn.h` | 4 | 4 | 4 |
+| `errno.h` | 1 | 1 | 1 |
+| `fcntl.h` | 3 | 3 | 3 |
+| `fmtmsg.h` | 1 | 1 | 0 |
+| `fnmatch.h` | 1 | 1 | 1 |
+| `ftw.h` | 2 | 2 | 2 |
+| `glob.h` | 2 | 2 | 2 |
+| `grp.h` | 5 | 5 | 5 |
+| `iconv.h` | 3 | 3 | 0 |
+| `langinfo.h` | 1 | 1 | 1 |
+| `libgen.h` | 4 | 4 | 2 |
+| `locale.h` | 2 | 2 | 2 |
+| `math.h` | 45 | 45 | 44 |
+| `monetary.h` | 1 | 1 | 1 |
+| `mqueue.h` | 8 | 8 | 0 |
+| `ndbm.h` | 9 | 9 | 0 |
+| `nl_types.h` | 3 | 3 | 3 |
+| `poll.h` | 1 | 1 | 1 |
+| `pthread.h` | 77 | 77 | 71 |
+| `pwd.h` | 5 | 5 | 5 |
+| `re_comp.h` | 2 | 2 | 0 |
+| `regex.h` | 4 | 4 | 4 |
+| `regexp.h` | 6 | 5 | 0 |
+| `sched.h` | 8 | 8 | 3 |
+| `search.h` | 11 | 11 | 11 |
+| `semaphore.h` | 9 | 9 | 9 |
+| `setjmp.h` | 6 | 6 | 6 |
+| `signal.h` | 29 | 29 | 27 |
+| `stdarg.h` | 3 | 3 | 3 |
+| `stdio.h` | 64 | 64 | 62 |
+| `stdlib.h` | 57 | 57 | 55 |
+| `string.h` | 24 | 24 | 24 |
+| `strings.h` | 8 | 8 | 8 |
+| `stropts.h` | 8 | 8 | 0 |
+| `sys/ipc.h` | 1 | 1 | 1 |
+| `sys/mman.h` | 10 | 10 | 8 |
+| `sys/msg.h` | 4 | 4 | 4 |
+| `sys/resource.h` | 5 | 5 | 5 |
+| `sys/sem.h` | 3 | 3 | 3 |
+| `sys/shm.h` | 4 | 4 | 0 |
+| `sys/stat.h` | 9 | 9 | 9 |
+| `sys/statvfs.h` | 2 | 2 | 2 |
+| `sys/time.h` | 6 | 6 | 6 |
+| `sys/timeb.h` | 1 | 1 | 1 |
+| `sys/times.h` | 1 | 1 | 1 |
+| `sys/uio.h` | 2 | 2 | 2 |
+| `sys/utsname.h` | 1 | 1 | 1 |
+| `sys/wait.h` | 4 | 4 | 3 |
+| `syslog.h` | 4 | 4 | 4 |
+| `termios.h` | 11 | 11 | 11 |
+| `time.h` | 23 | 23 | 22 |
+| `ucontext.h` | 4 | 4 | 0 |
+| `ulimit.h` | 1 | 1 | 0 |
+| `unistd.h` | 83 | 83 | 79 |
+| `utime.h` | 1 | 1 | 1 |
+| `utmpx.h` | 6 | 6 | 6 |
+| `wchar.h` | 55 | 55 | 55 |
+| `wctype.h` | 17 | 17 | 17 |
+| `wordexp.h` | 2 | 2 | 0 |
 | **Total** | **710** | **709** | **369** | **626** |

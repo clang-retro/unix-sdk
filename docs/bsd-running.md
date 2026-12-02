@@ -76,8 +76,9 @@ system tools.
       SYSROOT=.../mipsel-unknown-netbsd \
       bsd/tests/run-vm.sh tests-out netbsd-mipsel "$media"
 
-`tests/run-vm.sh` builds `abitest` at -O0, -O2 and -Os, `hello` and a
-program that exits with status 3 for `TARGET`, and examines the console
+`tests/run-vm.sh` builds `abitest` at -O0, -O2 and -Os, `hello`, a
+program that exits with status 3 and `posixtest` (the UNIX 98 calls)
+for `TARGET`, and examines the console
 output of each program. Without the last two arguments, it only builds
 the programs.
 
@@ -117,8 +118,8 @@ Set `BSD_VM_VERBOSE=1` to see all of the console, and `BSD_VM_TIMEOUT`
 
 `tests/run-openbsd-vm.sh` boots the installer kernel (`bsd.rd`) of each
 OpenBSD/i386 install CD in `qemu-system-i386` and runs the tests there:
-`abitest` at -O0, -O2 and -Os, `abitest` for the Pentium, `hello` and
-the exit status. It builds each program as a static PIE (for 5.7 and
+`abitest` at -O0, -O2 and -Os, `abitest` for the Pentium, `hello`, the
+exit status and `posixtest`. It builds each program as a static PIE (for 5.7 and
 later) and with `-no-pie`. It needs `qemu-system-i386`, `xorriso` and
 `mkfs.fat`, and uses KVM if it can.
 

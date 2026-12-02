@@ -16,7 +16,7 @@ Each system has its own directory:
 
 SCO UnixWare and OpenServer are next.
 
-Completeness: IRIX 99%, Solaris 99%, BSDs 51%, Haiku 88% of the UNIX 98
+Completeness: IRIX 99%, Solaris 99%, BSDs 99%, Haiku 88% of the UNIX 98
 interfaces. Refer to [Completeness](docs/completeness.md).
 
 ## Quick start
