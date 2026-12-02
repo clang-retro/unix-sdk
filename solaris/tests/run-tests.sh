@@ -79,6 +79,17 @@ if $CC $flags $cpu -O2 "$here/examples/hello.c" -o "$out/hello-$ARCH"; then
 else
   bad "build hello-$ARCH"
 fi
+# The POSIX and XSI calls of libos/unix. qemu-solarisx86 cannot call
+# signal handlers or map memory, so those tests are skipped on x86.
+skip=
+[ "$ARCH" = i386 ] && skip="nosignal nommap"
+if $CC $flags $cpu -O2 "$here/../examples/posixtest.c" -o "$out/posixtest-$ARCH"; then
+  ok "build posixtest-$ARCH"
+  # shellcheck disable=SC2086
+  check "posixtest-$ARCH" 0 "posixtest: done, 0 failures" "./posixtest-$ARCH" $skip
+else
+  bad "build posixtest-$ARCH"
+fi
 # The exit status gets back to the caller.
 printf 'int main(void) { return 3; }\n' >"$out/exit3.c"
 if $CC $flags $cpu -O2 "$out/exit3.c" -o "$out/exit3-$ARCH"; then

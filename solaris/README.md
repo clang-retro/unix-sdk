@@ -66,6 +66,21 @@ CD) and run it.
   `lstat`, `isatty`, `unlink`, `rename`, `mkdir`, `rmdir`, `chdir`,
   `access`. Solaris's error numbers become `errno` values.
 - `time`, `gettimeofday`, `getpid`, `kill`, `raise`.
+- Processes: `fork`, `vfork`, the `exec` family, `wait`, `waitpid`,
+  `waitid`, `pipe`, `dup`, `dup2`, `getcwd`, `uname`, user and group
+  IDs, `getrlimit`, `times`, `nice`.
+- Signals: `sigaction`, `sigprocmask`, `sigsuspend`, `sigaltstack`,
+  `sigqueue`, `alarm`, `setitimer`, and the System V calls (`sigset`,
+  `sighold` and the related calls). The kernel calls the handlers.
+- Directories (`opendir`, `readdir`, `ftw`, `nftw`, `glob`), terminals
+  (`termios.h`, `ptsname`), `poll`, `select`, `fcntl` locks, `readv`,
+  `writev`, `pread`, `pwrite`, `truncate`, `statvfs`.
+- Memory: `mmap`, `munmap`, `mprotect`, `msync`, `shm_open`.
+- System V IPC: message queues, semaphores and shared memory.
+- Threads: `pthread.h`, `semaphore.h`, `sched.h` and `ucontext.h`.
+- Other UNIX 98 interfaces: `syslog`, `crypt`, `regexp.h`, `re_comp.h`,
+  `wordexp`, `getmsg` and `putmsg`, `mqueue.h`, `aio.h`.
+- The `examples/posixtest.c` test does a check of these interfaces.
 - 64-bit arithmetic, from the builtins.
 - Solaris 11: it dropped `open`, `stat`, `unlink`, `mkdir` and other
   system calls for `openat`, `fstatat` and the other `*at` calls. The C
@@ -76,9 +91,18 @@ CD) and run it.
 
 ### Not there yet
 
-- No `getcwd`, directories (`opendir`), `fork`/`exec`, signals from the
-  kernel, sockets or threads: the Solaris layer makes only the system
-  calls above.
+- Threads are in user mode, on one kernel thread. A thread that waits
+  in a system call (for example `read`) stops all threads.
+- `mqueue.h` uses files in `/tmp`. The `aio.h` calls do the operation
+  immediately. `timer_create` gives one timer (`ITIMER_REAL`).
+- `dlopen` always fails, because the programs are static.
+- `syslog` writes to `/dev/console`. The `utmpx` database is empty.
+  `catgets` always gives the default message. `fattach` and `fdetach`
+  return `ENOSYS`.
+- `getpriority` and `setpriority` operate on the current process only.
+- qemu-solarisx86 cannot call signal handlers, and its `mmap` fails.
+  Thus the x86 tests do not do a check of these. The SPARC tests do.
+- No sockets.
 - Solaris 11 is tested only in qemu-solaris and qemu-solarisx86 run as
   SunOS 5.11, not yet on a real Solaris 11 machine.
 - On x86, the `fe*` functions in `fenv.h` use `cpuid`, which the earliest
