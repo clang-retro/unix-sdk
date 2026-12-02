@@ -64,14 +64,37 @@ machine (by FTP in binary mode, NFS or a CD) and run it.
   `lstat`, `isatty`, `unlink`, `rename`, `mkdir`, `rmdir`, `chdir`,
   `access`. IRIX's error numbers become `errno` values.
 - `time`, `gettimeofday`, `getpid`, `kill`, `raise`.
+- Processes: `fork`, `vfork`, the `exec` family, `wait`, `waitpid`,
+  `waitid`, `pipe`, `dup`, `dup2`, `getcwd`, `uname`, user and group
+  IDs, `getrlimit`, `times`, `nice`.
+- Signals: `sigaction`, `sigprocmask`, `sigsuspend`, `sigaltstack`,
+  `sigqueue`, `alarm`, `setitimer`, and the System V calls (`sigset`,
+  `sighold` and the related calls). The kernel calls the handlers.
+- Directories (`opendir`, `readdir`, `ftw`, `nftw`, `glob`), terminals
+  (`termios.h`, `ptsname`), `poll`, `select`, `fcntl` locks, `readv`,
+  `writev`, `pread`, `pwrite`, `truncate`, `statvfs`.
+- Memory: `mmap`, `munmap`, `mprotect`, `msync`, `shm_open`.
+- System V IPC: message queues, semaphores and shared memory.
+- Threads: `pthread.h`, `semaphore.h`, `sched.h` and `ucontext.h`.
+- Other UNIX 98 interfaces: `syslog`, `crypt`, `regexp.h`, `re_comp.h`,
+  `wordexp`, `getmsg` and `putmsg`, `mqueue.h`, `aio.h`.
+- The `examples/posixtest.c` test does a check of these interfaces.
 - 64-bit arithmetic in o32 and 128-bit (`__int128`) in n32 and 64, from
   the builtins.
 
 ### Not there yet
 
-- No `getcwd`, directories (`opendir`), `fork`/`exec`, signals from the
-  kernel, sockets or threads: the IRIX layer makes only the system calls
-  above.
+- Threads are in user mode, on one kernel thread. A thread that waits
+  in a system call (for example `read`) stops all threads.
+- `mqueue.h` uses files in `/tmp`. The `aio.h` calls do the operation
+  immediately. `timer_create` gives one timer (`ITIMER_REAL`).
+- `dlopen` always fails, because the programs are static.
+- `syslog` writes to `/dev/console`. The `utmpx` database is empty.
+  `catgets` always gives the default message. `fattach` and `fdetach`
+  return `ENOSYS`.
+- `getpriority` and `setpriority` operate on the current process only.
+- `mlock`, `mlockall` and the related calls return `ENOSYS`.
+- No sockets.
 - `long double` is IEEE quad precision in n32 and 64 (in software), not
   MIPSpro's double-double, so it can't be passed to IRIX's own libraries.
   It is the same as `double` in o32, as on IRIX.

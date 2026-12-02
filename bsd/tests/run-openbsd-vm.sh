@@ -65,6 +65,8 @@ for kind in pie nopie; do
   add "hello-$kind" 0 "Hello, world from /mnt/hello-$kind! 42 123456789 3.25" $kind \
     "$here/examples/hello.c" -march=i486 -O2
   add "exit3-$kind" 3 "" $kind "$out/exit3.c" -march=i486 -O2
+  add "posixtest-$kind" 0 "posixtest: done, 0 failures" $kind "$here/../examples/posixtest.c" \
+    -march=i486 -O2
 done
 chmod +x "$p/run.sh"
 

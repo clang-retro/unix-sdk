@@ -125,6 +125,16 @@ builtins), as on OpenBSD.
   `lstat`, `isatty`, `unlink`, `rename`, `mkdir`, `rmdir`, `chdir`,
   `access`. The BSD error numbers become `errno` values.
 - `time`, `gettimeofday`, `getpid`, `kill`, `raise`.
+- The UNIX 98 calls: `fork`, `exec`, `waitpid`, `pipe`, signals from the
+  kernel (`sigaction`, `sigprocmask`), directories (`opendir`,
+  `readdir`), `getcwd`, `termios.h`, `mmap`, `poll`, `select`, System V
+  IPC, `uname`, user-mode threads (`pthread.h`, `semaphore.h`) and
+  `ucontext.h`. The sysroots supply 709 of the 710 UNIX 98 interfaces.
+  Refer to [Completeness](completeness.md).
+- The C library selects each system call from the release of the
+  kernel. A BSD kernel stops a program that makes a call that the
+  kernel does not have. Thus one program operates on the old and the
+  new releases.
 - 64-bit arithmetic, from the builtins.
 - FreeBSD: the C library makes the 4.4BSD system calls, with the old
   `stat` and `lseek`. FreeBSD 12 and 7 and later keep them under
@@ -138,9 +148,14 @@ builtins), as on OpenBSD.
 
 ## Not there yet
 
-- No `getcwd`, directories (`opendir`), `fork`/`exec`, signals from the
-  kernel, sockets or threads: the BSD layer makes only the system calls
-  above.
+- Sockets are not in the C library yet.
+- Threads are in user mode. All threads use one kernel thread. A thread
+  that waits in a system call (for example `read`) stops all threads.
+- `getmsg`, `putmsg` and the other STREAMS calls return `ENOSYS`.
+- `waitid` with `WNOWAIT` returns `EINVAL`.
+- `statvfs` returns `ENOSYS` on FreeBSD before 5.0, NetBSD before 3.0
+  and OpenBSD before 5.5.
+- `dlopen` always fails, because the programs are static.
 - FreeBSD 2.x, NetBSD 1.4 and earlier, and OpenBSD 3.3 and earlier used
   a.out on 32-bit x86, not ELF. These releases are not supported. On the
   other CPUs, only the ELF releases of each BSD are supported.

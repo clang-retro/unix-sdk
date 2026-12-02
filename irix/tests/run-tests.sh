@@ -67,6 +67,13 @@ for abi in o32 n32 n64; do
   else
     bad "build hello-$abi"
   fi
+  # The POSIX and XSI calls of libos/unix.
+  if $CC $flags -O2 "$here/../examples/posixtest.c" -o "$out/posixtest-$abi"; then
+    ok "build posixtest-$abi"
+    check "posixtest-$abi" $abi 0 "posixtest: done, 0 failures" "./posixtest-$abi"
+  else
+    bad "build posixtest-$abi"
+  fi
   # The exit status gets back to the caller.
   printf 'int main(void) { return 3; }\n' >"$out/exit3.c"
   if $CC $flags -O2 "$out/exit3.c" -o "$out/exit3-$abi"; then
