@@ -21,12 +21,28 @@ interfaces. Refer to [Completeness](docs/completeness.md).
 
 ## Quick start
 
-    BIN=.../bin LLVM_SRC=llvm PICOLIBC_SRC=picolibc \
-      irix/build-sysroot.sh <bin>/../mips-sgi-irix
-    clang --target=mips-sgi-irix6.5 -static hello.c -o hello
+Install the compiler and the IRIX, Solaris and BSD sysroots with one command
+(Linux x86_64):
+
+```sh
+curl -fsSL https://clang-retro.github.io/install.sh | sh -s -- irix solaris bsd
+export PATH="$HOME/.local/opt/clang-retro/bin:$PATH"
+clang --config=irixn32.cfg -O2 hello.c -o hello
+clang --config=solaris.cfg -O2 hello.c -o hello
+clang --config=freebsd.cfg -O2 hello.c -o hello
+```
+
+Or use the Docker image (any host that runs Docker):
+
+```sh
+docker run --rm -v "$PWD:/src" ghcr.io/clang-retro/irix clang --config=irixn32.cfg -O2 hello.c -o hello
+```
+
+Refer to [Installing](docs/install.md) for all of the options.
 
 ## Documentation
 
+- [Installing](docs/install.md)
 - [Quick start for each system](docs/index.md)
 - [IRIX](irix/README.md), [Solaris](solaris/README.md),
   [FreeBSD, NetBSD and OpenBSD](bsd/README.md), [Haiku](haiku/README.md)
