@@ -35,7 +35,7 @@ jobs:
     name: IRIX (o32, n32, 64)
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
       - name: Shell syntax
@@ -64,7 +64,7 @@ jobs:
           "$RUNNER_TEMP/llvm/bin/clang" -print-targets | grep -w mips ||
             { echo "::error::$asset has no MIPS back end"; exit 1; }
       - name: Get compiler-rt's builtins
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           repository: clang-retro/llvm
           ref: ${{ env.LLVM_SHA }}
@@ -77,14 +77,14 @@ jobs:
             llvm/cmake
           persist-credentials: false
       - name: Get picolibc
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           repository: clang-retro/picolibc
           path: picolibc
           persist-credentials: false
       - name: Get qemu-irix
         id: qemu
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: qemu-irix
           key: qemu-irix-${{ env.QEMU_IRIX_SHA }}-${{ runner.os }}-${{ hashFiles('irix/tools/build-qemu-irix.sh') }}
@@ -99,12 +99,12 @@ jobs:
         run: |
           CC=$BIN/clang SYSROOT=$PWD/sysroot/mips-sgi-irix QEMU_DIR=$PWD/qemu-irix \
             irix/tests/run-tests.sh tests-out
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: mips-sgi-irix-sysroot
           path: sysroot/
           retention-days: 7
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: failure()
         with:
           name: tests-out
@@ -123,7 +123,7 @@ jobs:
     env:
       ARCH: ${{ matrix.arch }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
       - name: Shell syntax
@@ -152,7 +152,7 @@ jobs:
           "$RUNNER_TEMP/llvm/bin/clang" -print-targets | grep -w ${{ matrix.backend }} ||
             { echo "::error::$asset has no ${{ matrix.backend }} back end"; exit 1; }
       - name: Get compiler-rt's builtins
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           repository: clang-retro/llvm
           ref: ${{ env.LLVM_SHA }}
@@ -165,14 +165,14 @@ jobs:
             llvm/cmake
           persist-credentials: false
       - name: Get picolibc
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           repository: clang-retro/picolibc
           path: picolibc
           persist-credentials: false
       - name: Get qemu-irix
         id: qemu
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: qemu-irix
           key: qemu-irix-${{ env.QEMU_IRIX_SHA }}-${{ runner.os }}-${{ hashFiles('irix/tools/build-qemu-irix.sh') }}
@@ -187,12 +187,12 @@ jobs:
         run: |
           CC=$BIN/clang SYSROOT=$PWD/sysroot/${{ matrix.triple }} QEMU_DIR=$PWD/qemu-irix \
             solaris/tests/run-tests.sh tests-out
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: ${{ matrix.triple }}-sysroot
           path: sysroot/
           retention-days: 7
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: failure()
         with:
           name: solaris-${{ matrix.arch }}-tests-out
@@ -212,7 +212,7 @@ jobs:
     env:
       BSD: ${{ matrix.bsd }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
       - name: Install build tools
@@ -236,7 +236,7 @@ jobs:
           echo "LLVM_SHA=${sha%%-*}" >> "$GITHUB_ENV"
           "$RUNNER_TEMP/llvm/bin/clang" --version
       - name: Get compiler-rt's builtins
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           repository: clang-retro/llvm
           ref: ${{ env.LLVM_SHA }}
@@ -249,7 +249,7 @@ jobs:
             llvm/cmake
           persist-credentials: false
       - name: Get picolibc
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           repository: clang-retro/picolibc
           path: picolibc
@@ -267,7 +267,7 @@ jobs:
       # the newest), from OpenBSD's mirrors.
       - name: Restore the OpenBSD CDs
         if: matrix.bsd == 'openbsd'
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: ~/openbsd-cds
           key: openbsd-cds-3.4-3.6-5.5-5.7-5.9-6.7-7.1-7.5-8.0
@@ -284,12 +284,12 @@ jobs:
           cds=$(bsd/tools/fetch-openbsd-cd.sh ~/openbsd-cds 3.4 3.6 5.5 5.7 5.9 6.7 7.1 7.5 8.0)
           CC=$BIN/clang SYSROOT=$PWD/sysroot/i386-unknown-openbsd \
             bsd/tests/run-openbsd-vm.sh tests-out/vm $cds
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: i386-unknown-${{ matrix.bsd }}-sysroot
           path: sysroot/
           retention-days: 7
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: failure()
         with:
           name: ${{ matrix.bsd }}-tests-out
@@ -320,7 +320,7 @@ jobs:
     env:
       TARGET: ${{ matrix.target }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
       - name: Install build tools
@@ -343,7 +343,7 @@ jobs:
           echo "LLVM_SHA=${sha%%-*}" >> "$GITHUB_ENV"
           "$RUNNER_TEMP/llvm/bin/clang" --version
       - name: Get compiler-rt's builtins
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           repository: clang-retro/llvm
           ref: ${{ env.LLVM_SHA }}
@@ -356,7 +356,7 @@ jobs:
             llvm/cmake
           persist-credentials: false
       - name: Get picolibc
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           repository: clang-retro/picolibc
           path: picolibc
@@ -370,7 +370,7 @@ jobs:
         run: CC=$BIN/clang SYSROOT=$PWD/sysroot/$TARGET bsd/tests/run-vm.sh tests-out
       - name: Restore the installer
         if: ${{ matrix.system }}
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: ~/bsd-media
           key: bsd-media-${{ matrix.system }}-${{ hashFiles('bsd/tools/fetch-bsd-media.sh') }}
@@ -387,12 +387,12 @@ jobs:
           media=$(bsd/tools/fetch-bsd-media.sh ${{ matrix.system }} ~/bsd-media)
           CC=$BIN/clang SYSROOT=$PWD/sysroot/$TARGET BSD_VM_TIMEOUT=3000 \
             bsd/tests/run-vm.sh tests-out ${{ matrix.system }} "$media"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: ${{ matrix.target }}-sysroot
           path: sysroot/
           retention-days: 7
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: failure()
         with:
           name: ${{ matrix.target }}-tests-out
@@ -413,7 +413,7 @@ jobs:
           - { arch: x86_64, triple: x86_64-unknown-haiku, image: x86_64, run: true }
           - { arch: x86, triple: i586-pc-haiku, image: x86_gcc2h, run: false }
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
       - name: Shell syntax
@@ -436,7 +436,7 @@ jobs:
         run: echo "name=$(LIST=1 haiku/tools/fetch-image.sh ${{ matrix.image }})" >> "$GITHUB_OUTPUT"
       - name: Restore the Haiku image
         if: matrix.run
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: ~/haiku-images
           key: ${{ steps.image.outputs.name }}
@@ -454,7 +454,7 @@ jobs:
           fi
           CXX=clang++ TARGET=${{ matrix.triple }} SYSROOT=$PWD/sysroot/${{ matrix.triple }} \
             haiku/tests/run-tests.sh tests-out
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: failure()
         with:
           name: haiku-${{ matrix.arch }}-tests-out
