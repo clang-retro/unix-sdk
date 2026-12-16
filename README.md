@@ -12,6 +12,7 @@ Each system has its own directory:
 | [`irix/`](irix/README.md) | SGI IRIX 5.3 and 6.x | `mips-sgi-irix` (o32), `mips64-sgi-irix` (n32, 64) | static programs work, tested in qemu-irix |
 | [`solaris/`](solaris/README.md) | Solaris 2.5 to 11.4 | `sparc-sun-solaris` (32-bit SPARC, V8 and V8+), `i386-pc-solaris` (32-bit x86) | static programs work, tested in qemu-solaris and qemu-solarisx86 |
 | [`bsd/`](bsd/README.md) | FreeBSD, NetBSD and OpenBSD | 32-bit x86, x86-64, 32-bit PowerPC, 68k (NetBSD), SPARC, MIPS (NetBSD) | static programs work, tested in bsdrun and on the real kernels in QEMU |
+| [`linux/`](linux/README.md) | Linux 2.6 and later | `ia64-unknown-linux-gnu` (Itanium) | static programs work, tested in the Ski simulator |
 | [`haiku/`](haiku/README.md) | Haiku R1 | `x86_64-unknown-haiku`, `i586-pc-haiku` | programs with Haiku's own libraries work, tested in Haiku in QEMU |
 
 SCO UnixWare and OpenServer are next.
@@ -45,7 +46,7 @@ Refer to [Installing](docs/install.md) for all of the options.
 - [Installing](docs/install.md)
 - [Quick start for each system](docs/index.md)
 - [IRIX](irix/README.md), [Solaris](solaris/README.md),
-  [FreeBSD, NetBSD and OpenBSD](bsd/README.md), [Haiku](haiku/README.md)
+  [FreeBSD, NetBSD and OpenBSD](bsd/README.md), [Linux](linux/README.md), [Haiku](haiku/README.md)
 - [Documentation site](https://clang-retro.github.io/unix-sdk/)
 
 ## License

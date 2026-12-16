@@ -1,0 +1,28 @@
+diff --git a/src/linux/osload-linux.c b/src/linux/osload-linux.c
+index 19750a0..55431d7 100644
+--- a/src/linux/osload-linux.c
++++ b/src/linux/osload-linux.c
+@@ -224,6 +224,7 @@ os_setup_process(const char *file_name, int s_argc, char *s_argv[],
+ 	/* Backing Store */
+ 	(void)arSet(curPid, BSP_ID, BSP64_ADDR);
+ 	(void)arSet(curPid, BSPST_ID, BSP64_ADDR);
++	(void)arSet(curPid, FPSR_ID, 0x0009804c0270033fULL); /* Linux default */
+ 
+ 	DEBUG("BSP: %#llx\n", BSP64_ADDR);
+ 	DEBUG("BSPSTORE: %#llx\n", BSP64_ADDR);
+diff --git a/src/linux/syscall-linux.c b/src/linux/syscall-linux.c
+index 6622815..a9561f1 100644
+--- a/src/linux/syscall-linux.c
++++ b/src/linux/syscall-linux.c
+@@ -1722,6 +1722,11 @@ doSyscall (HWORD num, REG arg0, REG arg1, REG arg2, REG arg3, REG arg4,
+       CHECK_FD (arg0);
+       if (fdmap[arg0] >= 0)
+ 	*status = close (fdmap[arg0]);
++      else
++	{
++	  errno = EBADF;
++	  *status = -1;
++	}
+       setFdmap (arg0, -1);
+       setStatReturn (ret, status);
+       break;

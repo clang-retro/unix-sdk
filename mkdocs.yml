@@ -39,6 +39,10 @@ nav:
       - "Overview": bsd.md
       - "Using the SDK": bsd-using.md
       - "Running programs": bsd-running.md
+  - "Linux":
+      - "Overview": linux.md
+      - "Using the SDK": linux-using.md
+      - "Running programs": linux-running.md
   - "Haiku":
       - "Overview": haiku.md
       - "Using the SDK": haiku-using.md
