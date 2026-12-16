@@ -59,6 +59,18 @@ the CPU flags of [the targets table](bsd-using.md#the-targets).
 
 See [Using the BSD SDK](bsd-using.md).
 
+## Linux
+
+    BIN=.../bin LLVM_SRC=llvm PICOLIBC_SRC=picolibc \
+      linux/build-sysroot.sh linux-sysroot
+    clang --target=ia64-unknown-linux-gnu --sysroot=linux-sysroot \
+      -static hello.c -o hello
+    bski -noconsole ./hello
+
+The GNU binutils for `ia64-unknown-linux-gnu` and Ski must be on `PATH`.
+`linux/tools/build-ia64-tools.sh` builds them. See
+[Using the Linux SDK](linux-using.md).
+
 ## Haiku
 
     haiku/build-sysroot.sh haiku-sysroot
