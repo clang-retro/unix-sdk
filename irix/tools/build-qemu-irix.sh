@@ -34,7 +34,8 @@ git -C "$WORK/src" clean -q -fdx
 
 # qemu-solaris knows Solaris 11's *at calls (openat, fstatat, ...) but
 # passes their AT_FDCWD and flags to Linux as they are, writes fstatat's
-# result to the wrong argument and always says SunOS 5.7. This makes it
+# result to the wrong argument, fails fstatat and fchmodat with no path
+# (the Solaris 11 fstat and fchmod) and always says SunOS 5.7. This makes it
 # run programs as Solaris 11 does with -r 5.11, which also turns away the
 # calls Solaris 11 dropped (open, stat and the others) with ENOSYS.
 # qemu-solarisx86 is a new target for Solaris programs on x86 (32-bit),
@@ -447,7 +448,25 @@ index f9bc06a..a69b8e3 100644
          unlock_user(p, arg2, 0);
          break;
  #endif
-@@ -10659,11 +10708,21 @@ abi_long do_syscall(void *cpu_env, int num, abi_long arg1,
+@@ -10244,9 +10293,16 @@ abi_long do_syscall(void *cpu_env, int num, abi_long arg1,
+         break;
+ #if defined(TARGET_NR_fchmodat)
+     case TARGET_NR_fchmodat:
++#ifdef TARGET_ABI_SOLARIS
++        /* Solaris: fchmodat(fd, NULL, ...) is fchmod(fd). */
++        if (arg2 == 0) {
++            ret = get_errno(fchmod(arg1, arg3));
++            break;
++        }
++#endif
+         if (!(p = lock_user_string(arg2)))
+             goto efault;
+-        ret = get_errno(fchmodat(arg1, p, arg3, 0));
++        ret = get_errno(fchmodat(sol_dirfd(arg1), p, arg3, 0));
+         unlock_user(p, arg2, 0);
+         break;
+ #endif
+@@ -10659,11 +10715,21 @@ abi_long do_syscall(void *cpu_env, int num, abi_long arg1,
          break;
  #ifdef TARGET_NR_fstatat
      case TARGET_NR_fstatat:
@@ -474,7 +493,7 @@ index f9bc06a..a69b8e3 100644
  #endif
  #ifdef TARGET_NR_olduname
      case TARGET_NR_olduname:
-@@ -10877,7 +10936,7 @@ abi_long do_syscall(void *cpu_env, int num, abi_long arg1,
+@@ -10877,7 +10943,7 @@ abi_long do_syscall(void *cpu_env, int num, abi_long arg1,
          }
          break;
  #endif
@@ -483,7 +502,7 @@ index f9bc06a..a69b8e3 100644
      case TARGET_NR_modify_ldt:
          ret = do_modify_ldt(cpu_env, arg1, arg2, arg3);
          break;
-@@ -11901,7 +11960,7 @@ abi_long do_syscall(void *cpu_env, int num, abi_long arg1,
+@@ -11901,7 +11967,7 @@ abi_long do_syscall(void *cpu_env, int num, abi_long arg1,
  #ifdef TARGET_NR_getuid
      case TARGET_NR_getuid:
  #ifdef TARGET_ABI_SOLARIS
@@ -492,7 +511,7 @@ index f9bc06a..a69b8e3 100644
  #endif
  #ifdef TARGET_ABI_IRIX
          ((CPUMIPSState*)cpu_env)->active_tc.gpr[3] = high2lowuid(geteuid());
-@@ -11912,7 +11971,7 @@ abi_long do_syscall(void *cpu_env, int num, abi_long arg1,
+@@ -11912,7 +11978,7 @@ abi_long do_syscall(void *cpu_env, int num, abi_long arg1,
  #ifdef TARGET_NR_getgid
      case TARGET_NR_getgid:
  #ifdef TARGET_ABI_SOLARIS
@@ -501,7 +520,7 @@ index f9bc06a..a69b8e3 100644
  #endif
  #ifdef TARGET_ABI_IRIX
          ((CPUMIPSState*)cpu_env)->active_tc.gpr[3] = high2lowuid(getegid());
-@@ -14054,7 +14113,8 @@ abi_long do_syscall(void *cpu_env, int num, abi_long arg1,
+@@ -14054,7 +14120,8 @@ abi_long do_syscall(void *cpu_env, int num, abi_long arg1,
              strncpy(target_buf, "SunOS", arg3-1);
              break;
          case TARGET_NR_sysinfo_release:
