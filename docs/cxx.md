@@ -9,7 +9,9 @@ and RTTI operate.
       -std=c++26 -static hello.cpp -o hello
 
 Use `clang++` to link. It adds `-lc++` and, on IRIX, the linker option that
-the unwinder needs.
+the unwinder needs. For NetBSD on m68k, MIPS and little-endian MIPS, also
+give `-stdlib=libc++`, because clang's default for these targets is
+libstdc++.
 
 ## What you can use
 

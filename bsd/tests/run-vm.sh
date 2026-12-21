@@ -78,12 +78,13 @@ add hello 0 "Hello, world from ./hello! 42 123456789 3.25" "$here/examples/hello
 add exit3 3 "" "$out/exit3.c" -O2
 add posixtest 0 "posixtest: done, 0 failures" "$here/../examples/posixtest.c" -O2
 # C++26 with libc++ (examples/cxx26test.cpp). The time zone database
-# (tzdata.zi) goes into the VM with the programs.
+# (tzdata.zi) goes into the VM with the programs. On m68k and MIPS,
+# clang's NetBSD default is libstdc++, so -stdlib=libc++ is necessary.
 if [ "${CXXTEST:-yes}" != no ]; then
   compiler=$CXX runenv="TZDIR=. "
   cp "$SYSROOT/usr/share/zoneinfo/tzdata.zi" "$p/"
   add cxx26test 0 "cxx26test: static destructor ran" "$here/../examples/cxx26test.cpp" \
-    -std=c++26 -fexperimental-library -O2
+    -stdlib=libc++ -std=c++26 -fexperimental-library -O2
   compiler= runenv=
 fi
 
