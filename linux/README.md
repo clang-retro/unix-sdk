@@ -3,7 +3,8 @@
 Static programs for Linux on IA-64 (Itanium), built with clang from
 [clang-retro/llvm](https://github.com/clang-retro/llvm). The C library is
 [picolibc](https://github.com/clang-retro/picolibc) with its Linux layer.
-Nothing from Linux or glibc is in the sysroot.
+The sysroot also has libc++ for C++26, with exceptions. Nothing from
+Linux or glibc is in the sysroot.
 
 | Target | CPU | Kernels |
 |---|---|---|

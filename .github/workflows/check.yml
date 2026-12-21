@@ -435,9 +435,10 @@ jobs:
   # Haiku: the sysroot from Haiku's own packages, the runner's clang 18,
   # and the example in the newest nightly image of Haiku (x86_64 only; the
   # 32-bit example is built but not run).
-  # Linux on IA-64 (Itanium): build the sysroot and run the examples in
-  # Ski. A pull request runs the job only when it changes linux/ or this
-  # file. The job stops with a notice while the llvm-prebuilt release has
+  # Linux on IA-64 (Itanium): build the sysroot (with the C++ library) and
+  # run the examples and the C++26 tests in Ski. A pull request runs the job
+  # only when it changes linux/, the C++ library build, the C++26 test or
+  # this file. The job stops with a notice while the llvm-prebuilt release has
   # no IA-64 back end.
   linux-ia64:
     name: Linux (IA-64)
@@ -453,7 +454,7 @@ jobs:
           BASE: ${{ github.event.pull_request.base.sha }}
         run: |
           if [ "${{ github.event_name }}" != pull_request ] ||
-             git diff --name-only "$BASE" HEAD | grep -qE '^(linux/|\.github/workflows/check\.yml$)'; then
+             git diff --name-only "$BASE" HEAD | grep -qE '^(linux/|tools/build-libcxx\.sh$|examples/cxx26test\.cpp$|\.github/workflows/check\.yml$)'; then
             echo "run=true" >> "$GITHUB_OUTPUT"
           else
             echo "::notice::No change in linux/: the Linux job does nothing"
@@ -479,6 +480,16 @@ jobs:
             echo "ia64=true" >> "$GITHUB_OUTPUT"
           else
             echo "::notice::$asset has no IA-64 back end: the Linux job stops here"
+          fi
+          # C++ needs the IA-64 exception tables (.personality) of the
+          # compiler. Without them, build and test C only.
+          if echo 'void f(); void g() { try { f(); } catch (...) {} }' |
+             "$RUNNER_TEMP/llvm/bin/clang" --target=ia64-unknown-linux-gnu -x c++ -S -o - - 2>/dev/null |
+             grep -q '\.personality'; then
+            echo "CXXLIB=yes" >> "$GITHUB_ENV"
+          else
+            echo "CXXLIB=no" >> "$GITHUB_ENV"
+            echo "::notice::$asset has no IA-64 C++ exceptions: the Linux job skips C++"
           fi
       - name: Install build tools
         if: steps.clang.outputs.ia64 == 'true'
@@ -509,6 +520,14 @@ jobs:
             compiler-rt/include
             cmake
             llvm/cmake
+            runtimes
+            libcxx
+            libcxxabi
+            libunwind
+            libc/shared
+            libc/src/__support
+            libc/hdr
+            libc/include
           persist-credentials: false
       - name: Get picolibc
         if: steps.clang.outputs.ia64 == 'true'
@@ -527,7 +546,8 @@ jobs:
         if: steps.clang.outputs.ia64 == 'true'
         run: |
           export PATH=$PWD/ia64-tools/bin:$PATH
-          CC=$BIN/clang SYSROOT=$PWD/sysroot/ia64-unknown-linux-gnu linux/tests/run-tests.sh tests-out
+          CC=$BIN/clang CXXTEST=$CXXLIB SYSROOT=$PWD/sysroot/ia64-unknown-linux-gnu \
+            linux/tests/run-tests.sh tests-out
       - uses: actions/upload-artifact@v7
         if: steps.clang.outputs.ia64 == 'true'
         with:

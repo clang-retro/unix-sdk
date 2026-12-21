@@ -1,6 +1,7 @@
 # C++
 
-The IRIX, Solaris and BSD sysroots have the C++ standard library of LLVM:
+The IRIX, Solaris, BSD and Linux (IA-64) sysroots have the C++ standard
+library of LLVM:
 libc++, libc++abi and libunwind. You can compile C++26 programs
 (`-std=c++26`) and programs for all of the earlier standards. Exceptions
 and RTTI operate.
@@ -13,20 +14,21 @@ the unwinder needs.
 
 ## What you can use
 
-| Part | IRIX | Solaris | BSDs |
-|---|---|---|---|
-| Exceptions, RTTI, coroutines | yes | yes | yes |
-| `<ranges>`, `<format>`, `<print>`, `<expected>`, `<mdspan>`, `<flat_map>` | yes | yes | yes |
-| iostreams, `<sstream>`, `<fstream>` | yes | yes | yes |
-| `<filesystem>` | yes | yes | yes |
-| `std::thread`, `std::jthread`, mutexes, futures, `<latch>`, `<barrier>` | yes | yes | yes |
-| `thread_local` (with destructors) | yes | yes | yes |
-| `std::random_device` | yes | yes | yes |
-| `std::chrono::steady_clock` | yes | yes | yes |
-| Locales other than `"C"` | no | no | no |
-| Time zones (`std::chrono::tzdb`) | no | no | no |
+| Part | IRIX | Solaris | BSDs | Linux (IA-64) |
+|---|---|---|---|---|
+| Exceptions, RTTI, coroutines | yes | yes | yes | yes |
+| `<ranges>`, `<format>`, `<print>`, `<expected>`, `<mdspan>`, `<flat_map>` | yes | yes | yes | yes |
+| iostreams, `<sstream>`, `<fstream>` | yes | yes | yes | yes |
+| `<filesystem>` | yes | yes | yes | yes |
+| `std::thread`, `std::jthread`, mutexes, futures, `<latch>`, `<barrier>` | yes | yes | yes | no |
+| `thread_local` (with destructors) | yes | yes | yes | yes |
+| `std::random_device` | yes | yes | yes | yes |
+| `std::chrono::steady_clock` | yes | yes | yes | yes |
+| Locales other than `"C"` | no | no | no | no |
+| Time zones (`std::chrono::tzdb`) | no | no | no | no |
 
-The threads are user-mode threads on one kernel thread. They change only
+On IRIX, Solaris and the BSDs, the threads are user-mode threads on one
+kernel thread. The Linux layer has no threads. They change only
 when a thread blocks, sleeps or yields. Refer to
 [C++ details](cxx-details.md) for the limits and how each part operates.
 
