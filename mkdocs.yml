@@ -26,6 +26,7 @@ extra:
 nav:
   - "Home": index.md
   - "Installing": install.md
+  - "Start a CMake project": cmake.md
   - "IRIX":
       - "Overview": irix.md
       - "Using the SDK": irix-using.md
