@@ -80,7 +80,7 @@ cp "$pi/lib/crt0-linux.o" "$out/usr/lib/crt1.o"
 # (such as __fallback_pathconf). The other fallback objects have Linux
 # versions, and stay out.
 # (llvm-ar qL adds the members of an archive, also the ones with a name
-# that starts with a dot, such as .._unix_realpath.c.o.)
+# that starts with a dot, such as .._unix_unix-realpath.c.o.)
 rm -rf "$WORK/fallback-objs"
 mkdir -p "$WORK/fallback-objs"
 (cd "$WORK/fallback-objs" && "$BIN/llvm-ar" x "$pi/lib/libos-fallback.a")
