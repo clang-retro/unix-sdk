@@ -131,8 +131,8 @@ for f in crti crtn crtbegin crtend; do
   : | "$BIN/clang" --target=$triple -x c -c - -o "$out/usr/lib/$f.o"
 done
 
-# The C++ library. The Linux layer has no threads, so the library is for
-# one thread.
+# The C++ library, with the thread support: picolibc's Linux layer has the
+# user-mode POSIX threads of its UNIX layers on IA-64.
 if [ "${CXXLIB:-yes}" != no ]; then
   BIN=$BIN LLVM_SRC=$LLVM_SRC TARGET=$triple WORK=$WORK/libcxx \
     sh "$(dirname "$0")/../tools/build-libcxx.sh" "$out"

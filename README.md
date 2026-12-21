@@ -18,8 +18,7 @@ Each system has its own directory:
 SCO UnixWare and OpenServer are next.
 
 The IRIX, Solaris, BSD and Linux (IA-64) sysroots have the C++ library of
-LLVM (libc++): C++26 with exceptions, RTTI, `<filesystem>` and (except on
-Linux) threads. Refer to
+LLVM (libc++): C++26 with exceptions, RTTI, threads and `<filesystem>`. Refer to
 [C++](docs/cxx.md).
 
 Completeness: IRIX 99%, Solaris 99%, BSDs 99%, Haiku 88% of the UNIX 98

@@ -20,15 +20,14 @@ the unwinder needs.
 | `<ranges>`, `<format>`, `<print>`, `<expected>`, `<mdspan>`, `<flat_map>` | yes | yes | yes | yes |
 | iostreams, `<sstream>`, `<fstream>` | yes | yes | yes | yes |
 | `<filesystem>` | yes | yes | yes | yes |
-| `std::thread`, `std::jthread`, mutexes, futures, `<latch>`, `<barrier>` | yes | yes | yes | no |
+| `std::thread`, `std::jthread`, mutexes, futures, `<latch>`, `<barrier>` | yes | yes | yes | yes |
 | `thread_local` (with destructors) | yes | yes | yes | yes |
 | `std::random_device` | yes | yes | yes | yes |
 | `std::chrono::steady_clock` | yes | yes | yes | yes |
 | Locales other than `"C"` | no | no | no | no |
 | Time zones (`std::chrono::tzdb`) | no | no | no | no |
 
-On IRIX, Solaris and the BSDs, the threads are user-mode threads on one
-kernel thread. The Linux layer has no threads. They change only
+The threads are user-mode threads on one kernel thread. They change only
 when a thread blocks, sleeps or yields. Refer to
 [C++ details](cxx-details.md) for the limits and how each part operates.
 

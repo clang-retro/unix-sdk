@@ -19,7 +19,9 @@ Notes on IA-64:
   binutils). Put them on `PATH`.
 - C++: the sysroot has libc++, libc++abi and libunwind, with
   exceptions and RTTI, for C++26 and the earlier standards. Use
-  `clang++`. There are no threads. Refer to [C++](cxx.md).
+  `clang++`. Refer to [C++](cxx.md).
+- POSIX threads: the threads are in user mode, on one kernel thread.
+  A thread switch occurs only when a thread waits or sleeps.
 - Shared libraries are not available yet.
 
 ## Build the sysroot

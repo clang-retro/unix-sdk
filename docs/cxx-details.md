@@ -49,7 +49,8 @@ documentation.
 
 ## Threads
 
-picolibc's UNIX layer has POSIX threads in user mode. All threads are in
+picolibc's UNIX layer has POSIX threads in user mode. The Linux layer
+uses the same threads on IA-64. All threads are in
 one process and one kernel thread. A thread runs until it blocks on a
 mutex, a condition variable or a join, or until it sleeps or yields. A
 system call that blocks (for example `read`) stops all threads.
@@ -65,12 +66,13 @@ Thus:
 
 ## Thread-local variables
 
-On Linux (IA-64), `thread_local` variables use the thread pointer (`r13`).
-The start code of picolibc makes the TLS block of the program and sets
-`r13`. The library has no threads. Thus libc++abi gives the destructors of
-`thread_local` objects to `__cxa_atexit`. They run when the program exits,
-before the destructors of the static objects that were made before
-`main`.
+On Linux (IA-64), `thread_local` variables use the thread pointer (`r13`),
+as GCC and glibc do. The start code of picolibc makes the TLS block of the
+main thread. `pthread_create` makes a TLS block for each new thread, and
+the thread switch changes `r13`. The destructors of `thread_local` objects
+use `__cxa_thread_atexit_impl` of picolibc, as on the other systems.
+Atomic waits use a timed backoff, not the `futex` system call: a `futex`
+wait would stop all of the threads.
 
 On IRIX, Solaris and the BSDs:
 
@@ -133,9 +135,6 @@ have no `/dev/urandom` unless you install a driver for it.
   their time zone files in formats that differ, and the sysroot has no
   time zone database.
 - Shared libraries: the library is static only.
-- Linux (IA-64): no threads. picolibc's Linux layer has no thread
-  support, thus `std::thread`, `std::jthread`, `std::async` and the other
-  thread parts are not in the library.
 - Linux (IA-64): `std::format` and `std::to_chars` write a `long double`
   with the precision of `double`, as libc++ does on all targets where
   `long double` is not `double`. `printf` writes all of the 64 bits of
