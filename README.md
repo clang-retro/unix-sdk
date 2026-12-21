@@ -17,6 +17,10 @@ Each system has its own directory:
 
 SCO UnixWare and OpenServer are next.
 
+The IRIX, Solaris and BSD sysroots have the C++ library of LLVM (libc++):
+C++26 with exceptions, RTTI, threads and `<filesystem>`. Refer to
+[C++](docs/cxx.md).
+
 Completeness: IRIX 99%, Solaris 99%, BSDs 99%, Haiku 88% of the UNIX 98
 interfaces. Refer to [Completeness](docs/completeness.md).
 
@@ -45,6 +49,7 @@ Refer to [Installing](docs/install.md) for all of the options.
 
 - [Installing](docs/install.md)
 - [Quick start for each system](docs/index.md)
+- [C++](docs/cxx.md)
 - [IRIX](irix/README.md), [Solaris](solaris/README.md),
   [FreeBSD, NetBSD and OpenBSD](bsd/README.md), [Linux](linux/README.md), [Haiku](haiku/README.md)
 - [Documentation site](https://clang-retro.github.io/unix-sdk/)

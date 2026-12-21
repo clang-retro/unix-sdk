@@ -47,6 +47,9 @@ nav:
       - "Overview": haiku.md
       - "Using the SDK": haiku-using.md
       - "Running programs": haiku-running.md
+  - "C++":
+      - "Overview": cxx.md
+      - "Details": cxx-details.md
   - "Completeness": completeness.md
   - "Contributing": contributing.md
   - "License": license.md

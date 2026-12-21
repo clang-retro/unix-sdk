@@ -165,4 +165,4 @@ builtins), as on OpenBSD.
 - A `-current` OpenBSD snapshot between two releases can have new
   system call numbers before its `kern.osrevision` changes.
 - Linking against the BSDs' own shared libraries is not done.
-- C++ (libc++) is not built for the BSDs yet.
+- C++: refer to [C++](cxx.md) for the C++ library and its limits.

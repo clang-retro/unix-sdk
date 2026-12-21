@@ -15,12 +15,17 @@
 #   ARCH          sparc (default) or i386
 #   WORK          build directory (default: ./build-solaris or
 #                 ./build-solaris-i386)
+#   CXXLIB        no: do not build the C++ library (libc++, libc++abi and
+#                 libunwind, with tools/build-libcxx.sh). It needs the
+#                 runtimes, libcxx, libcxxabi and libunwind of LLVM_SRC.
 #
 # OUT gets the layout of a Solaris system, which the driver looks for in
 # <bin>/../sparc-sun-solaris (or i386-pc-solaris) or --sysroot:
 #
 #   usr/include/  picolibc's headers
 #   usr/lib/      crt1.o libc.a libm.a libclang_rt.builtins.a
+#   usr/include/c++/v1/, usr/lib/libc++.a and the other C++ libraries:
+#                 refer to tools/build-libcxx.sh.
 #
 # Everything in it can be redistributed. Nothing from Solaris is used.
 set -e
@@ -97,4 +102,10 @@ if [ "$ARCH" = i386 ]; then
     { echo "SSE instructions left in $lib" >&2; exit 1; }
 fi
 cp "$lib" "$out/usr/lib/libclang_rt.builtins.a"
+
+# The C++ library.
+if [ "${CXXLIB:-yes}" != no ]; then
+  BIN=$BIN LLVM_SRC=$LLVM_SRC TARGET=$triple FLAGS=$flags WORK=$WORK/libcxx \
+    sh "$(dirname "$0")/../tools/build-libcxx.sh" "$out"
+fi
 echo "sysroot written to $out"

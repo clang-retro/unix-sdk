@@ -8,7 +8,8 @@
 #
 #   BSD=... CC=.../bin/clang SYSROOT=... BSDRUN=... bsd/tests/run-tests.sh [OUT]
 #
-# CC is clang from clang-retro/llvm and SYSROOT the sysroot made by
+# CC is clang from clang-retro/llvm (CXX, default $CC++, is clang++; CXXTEST=no
+# skips the C++ test) and SYSROOT the sysroot made by
 # build-sysroot.sh for BSD (freebsd, the default, netbsd or openbsd). BSDRUN is
 # the bsdrun program (default: built from bsd/tools/bsdrun.c with the
 # host's cc into OUT). OUT (default ./tests-out) gets the programs and
@@ -21,6 +22,7 @@
 set -e
 here=$(cd "$(dirname "$0")/.." && pwd)
 CC=${CC:-clang}
+CXX=${CXX:-${CC}++}
 : "${SYSROOT:?set SYSROOT}"
 out=${1:-$PWD/tests-out}
 mkdir -p "$out"
@@ -107,6 +109,18 @@ if [ "$BSD" = openbsd ]; then
       check "$prog-osrev$rev" 0 "abitest: destructor ran" "./$prog" one "two words"
     done
     BSDRUN_FLAGS=
+  done
+fi
+# C++26 with libc++, exceptions and RTTI (examples/cxx26test.cpp).
+if [ "${CXXTEST:-yes}" != no ]; then
+  for o in -O0 -O2; do
+    n=$BSD$o
+    if $CXX $flags -march=i486 -std=c++26 $o "$here/../examples/cxx26test.cpp" -o "$out/cxx26test$n"; then
+      ok "build cxx26test$n"
+      check "cxx26test$n" 0 "cxx26test: static destructor ran" "./cxx26test$n"
+    else
+      bad "build cxx26test$n"
+    fi
   done
 fi
 # The programs are branded as the kernel wants.
