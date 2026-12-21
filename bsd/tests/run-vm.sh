@@ -67,7 +67,7 @@ add() {
     bad "build $name"
     return 0
   fi
-  echo "echo '=== $name'; ABITEST=yes ./$name $args; echo \"=== status \$?\"" >>"$p/run.sh"
+  echo "echo '=== $name'; ABITEST=yes ${runenv:-}./$name $args; echo \"=== status \$?\"" >>"$p/run.sh"
   printf '%s|%s|%s\n' "$name" "$status" "$text" >>"$out/tests.txt"
 }
 printf 'int main(void) { return 3; }\n' >"$out/exit3.c"
@@ -77,12 +77,14 @@ done
 add hello 0 "Hello, world from ./hello! 42 123456789 3.25" "$here/examples/hello.c" -O2
 add exit3 3 "" "$out/exit3.c" -O2
 add posixtest 0 "posixtest: done, 0 failures" "$here/../examples/posixtest.c" -O2
-# C++26 with libc++ (examples/cxx26test.cpp).
+# C++26 with libc++ (examples/cxx26test.cpp). The time zone database
+# (tzdata.zi) goes into the VM with the programs.
 if [ "${CXXTEST:-yes}" != no ]; then
-  compiler=$CXX
+  compiler=$CXX runenv="TZDIR=. "
+  cp "$SYSROOT/usr/share/zoneinfo/tzdata.zi" "$p/"
   add cxx26test 0 "cxx26test: static destructor ran" "$here/../examples/cxx26test.cpp" \
-    -std=c++26 -O2
-  compiler=
+    -std=c++26 -fexperimental-library -O2
+  compiler= runenv=
 fi
 
 [ -n "$system" ] || exit $fail

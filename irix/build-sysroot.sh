@@ -59,7 +59,7 @@ for abi in $ABIS; do
   meson setup "$pb" "$PICOLIBC_SRC" \
     --cross-file "$PICOLIBC_SRC/scripts/cross-clang-mips-sgi-irix-$abi.txt" \
     -Dos-irix=true -Dmultilib=false -Dpicocrt=false \
-    -Dsemihost=false -Dtests=false -Dposix-console=true -Dsingle-thread=true \
+    -Dsemihost=false -Dtests=false -Dposix-console=true -Dsingle-thread=true -Dmb-capable=true \
     -Dthread-local-storage=false -Dspecsdir=none \
     --prefix="$pi" >"$WORK/picolibc-$abi.log" 2>&1 ||
     { tail -20 "$WORK/picolibc-$abi.log"; exit 1; }

@@ -111,11 +111,14 @@ if [ "$BSD" = openbsd ]; then
     BSDRUN_FLAGS=
   done
 fi
-# C++26 with libc++, exceptions and RTTI (examples/cxx26test.cpp).
+# C++26 with libc++, exceptions and RTTI (examples/cxx26test.cpp), with
+# the time zone database of the sysroot (TZDIR).
 if [ "${CXXTEST:-yes}" != no ]; then
+  TZDIR=$(cd "$SYSROOT" && pwd)/usr/share/zoneinfo
+  export TZDIR
   for o in -O0 -O2; do
     n=$BSD$o
-    if $CXX $flags -march=i486 -std=c++26 $o "$here/../examples/cxx26test.cpp" -o "$out/cxx26test$n"; then
+    if $CXX $flags -march=i486 -std=c++26 -fexperimental-library $o "$here/../examples/cxx26test.cpp" -o "$out/cxx26test$n"; then
       ok "build cxx26test$n"
       check "cxx26test$n" 0 "cxx26test: static destructor ran" "./cxx26test$n"
     else
