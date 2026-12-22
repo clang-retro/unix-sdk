@@ -7,7 +7,8 @@
 #
 #   CC=.../bin/clang SYSROOT=... linux/tests/run-tests.sh [OUT]
 #
-# CC is clang from clang-retro/llvm and SYSROOT the sysroot made by
+# CC is clang from clang-retro/llvm (CXX, default $CC++, is clang++;
+# CXXTEST=no skips the C++ tests) and SYSROOT the sysroot made by
 # linux/build-sysroot.sh. The GNU binutils for ia64-unknown-linux-gnu and
 # bski must be on PATH (linux/tools/build-ia64-tools.sh builds them). OUT
 # (default ./tests-out) gets the programs and their output.
@@ -18,6 +19,7 @@
 set -e
 here=$(cd "$(dirname "$0")/.." && pwd)
 CC=${CC:-clang}
+CXX=${CXX:-${CC}++}
 : "${SYSROOT:?set SYSROOT}"
 out=${1:-$PWD/tests-out}
 mkdir -p "$out"
@@ -52,11 +54,12 @@ check() {
   fi
 }
 
-# Build a program: name source flags...
+# Build a program: name source flags... The compiler is $CC, or $cc
+# when it is set (such as cc=$CXX for C++).
 build() {
   name=$1 src=$2
   shift 2
-  if $CC --target=$triple --sysroot="$SYSROOT" -static -Wall -Werror "$@" \
+  if ${cc:-$CC} --target=$triple --sysroot="$SYSROOT" -static -Wall -Werror "$@" \
     "$src" -o "$out/$name" 2>"$out/build-$name.log"; then
     ok "build $name"
   else
@@ -89,4 +92,20 @@ for o in -O0 -O2; do
     fi
   fi
 done
+
+# C++26 with libc++, exceptions and RTTI: the general test of the SDKs (with
+# the time zone database of the sysroot, TZDIR) and the checks for the IA-64
+# code generator.
+if [ "${CXXTEST:-yes}" != no ]; then
+  TZDIR=$(cd "$SYSROOT" && pwd)/usr/share/zoneinfo
+  export TZDIR
+  for o in -O0 -O2; do
+    cc=$CXX build cxx26test$o "$here/../examples/cxx26test.cpp" -std=c++26 -fexperimental-library $o &&
+      check cxx26test$o 0 "cxx26test: static destructor ran" "./cxx26test$o"
+  done
+  for o in -O0 -O1 -O2 -Os; do
+    cc=$CXX build ia64cxx$o "$here/examples/ia64cxx.cpp" -std=c++26 $o &&
+      check ia64cxx$o 0 "ia64cxx: " "./ia64cxx$o"
+  done
+fi
 exit $fail

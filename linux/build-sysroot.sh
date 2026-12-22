@@ -14,6 +14,9 @@
 #   LLVM_SRC      clang-retro/llvm checkout (compiler-rt)
 #   PICOLIBC_SRC  clang-retro/picolibc checkout
 #   WORK          build directory (default: ./build-$TARGET)
+#   CXXLIB        no: do not build the C++ library (libc++, libc++abi and
+#                 libunwind, with tools/build-libcxx.sh). It needs the
+#                 runtimes, libcxx, libcxxabi and libunwind of LLVM_SRC.
 #
 # The IA-64 back end writes assembly only. The GNU binutils for the target
 # (ia64-unknown-linux-gnu-as and -ld) must be on PATH.
@@ -27,6 +30,9 @@
 #                 layer in it), libm.a, libgcc.a (compiler-rt's builtins),
 #                 and empty crti.o, crtn.o, crtbegin.o, crtend.o and
 #                 libgcc_eh.a, which the driver asks for.
+#                 With the C++ library also libc++.a, libc++abi.a and
+#                 libunwind.a, and usr/include/c++/v1/ has the libc++
+#                 headers. C++ exceptions use the IA-64 unwind tables.
 #
 # Everything in it can be redistributed. Nothing from Linux or glibc is in
 # it.
@@ -60,7 +66,7 @@ rm -rf "$pb" "$pi"
 meson setup "$pb" "$PICOLIBC_SRC" \
   --cross-file "$PICOLIBC_SRC/scripts/cross-clang-$triple.txt" \
   -Dos-linux=true -Dmultilib=false -Dsemihost=false -Dtests=false \
-  -Dposix-console=true -Dsingle-thread=true -Dthread-local-storage=false \
+  -Dposix-console=true -Dsingle-thread=true -Dthread-local-storage=false -Dmb-capable=true \
   -Dio-long-double=true -Dinitfini=true -Dspecsdir=none \
   --prefix="$pi" >"$WORK/picolibc.log" 2>&1 ||
   { tail -20 "$WORK/picolibc.log"; exit 1; }
@@ -69,12 +75,26 @@ ninja -C "$pb" install >>"$WORK/picolibc.log" 2>&1 ||
 cp -R "$pi/include/." "$out/usr/include/"
 cp "$pi/lib/libm.a" "$out/usr/lib/"
 cp "$pi/lib/crt0-linux.o" "$out/usr/lib/crt1.o"
-# The driver links -lc only: put the Linux layer into libc.a.
-mkdir -p "$WORK/linux-objs"
-rm -f "$WORK"/linux-objs/*
-(cd "$WORK/linux-objs" && "$BIN/llvm-ar" x "$pi/lib/liblinux.a")
+# The driver links -lc only: put the Linux layer into libc.a, and after it
+# the parts of the fallback layer that the Linux layer calls
+# (such as __fallback_pathconf). The other fallback objects have Linux
+# versions, and stay out.
+# (llvm-ar qL adds the members of an archive, also the ones with a name
+# that starts with a dot, such as .._unix_unix-realpath.c.o.)
+rm -rf "$WORK/fallback-objs"
+mkdir -p "$WORK/fallback-objs"
+(cd "$WORK/fallback-objs" && "$BIN/llvm-ar" x "$pi/lib/libos-fallback.a")
 cp "$pi/lib/libc.a" "$out/usr/lib/libc.a"
-"$BIN/llvm-ar" q "$out/usr/lib/libc.a" "$WORK"/linux-objs/*
+"$BIN/llvm-ar" qL "$out/usr/lib/libc.a" "$pi/lib/liblinux.a"
+need=$("$BIN/llvm-nm" -u "$pi/lib/liblinux.a" | awk '$2 ~ /^__fallback_/ { print $2 }' | sort -u)
+for o in "$WORK"/fallback-objs/*; do
+  for f in $need; do
+    if "$BIN/llvm-nm" --defined-only "$o" | grep -qw "$f"; then
+      "$BIN/llvm-ar" q "$out/usr/lib/libc.a" "$o"
+      break
+    fi
+  done
+done
 "$BIN/llvm-ranlib" "$out/usr/lib/libc.a"
 
 # compiler-rt builtins: 64-bit division, floating-point division and the
@@ -110,4 +130,11 @@ rm -f "$out/usr/lib/libgcc_eh.a"
 for f in crti crtn crtbegin crtend; do
   : | "$BIN/clang" --target=$triple -x c -c - -o "$out/usr/lib/$f.o"
 done
+
+# The C++ library, with the thread support: picolibc's Linux layer has the
+# user-mode POSIX threads of its UNIX layers on IA-64.
+if [ "${CXXLIB:-yes}" != no ]; then
+  BIN=$BIN LLVM_SRC=$LLVM_SRC TARGET=$triple WORK=$WORK/libcxx \
+    sh "$(dirname "$0")/../tools/build-libcxx.sh" "$out"
+fi
 echo "sysroot written to $out"

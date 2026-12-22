@@ -62,11 +62,13 @@ fi
 git -C "$WORK/ski" fetch -q --depth 1 origin "$SKI_SHA"
 git -C "$WORK/ski" checkout -q -f FETCH_HEAD
 git -C "$WORK/ski" clean -q -fdx
-# ski.patch makes bski act as the Linux kernel does in two places:
+# ski.patch makes bski act as the Linux kernel does in these places:
 #   - A program starts with the kernel's default ar.fpsr: all
 #     floating-point traps off, 64-bit precision. bski left it at 0 (all
 #     traps on, 24-bit precision in status field 0).
 #   - close() of a descriptor that is not open fails with EBADF.
+#   - unlinkat() works (std::filesystem::remove_all uses it), and openat()
+#     with a directory descriptor uses the descriptor of the host.
 git -C "$WORK/ski" apply "$(cd "$(dirname "$0")" && pwd)/ski.patch"
 (cd "$WORK/ski" && ./autogen.sh && ./configure --prefix="$out" &&
   make -j"$jobs" && make install) >"$WORK/ski.log" 2>&1 ||

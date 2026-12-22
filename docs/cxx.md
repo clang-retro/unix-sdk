@@ -1,6 +1,7 @@
 # C++
 
-The IRIX, Solaris and BSD sysroots have the C++ standard library of LLVM:
+The IRIX, Solaris, BSD and Linux (IA-64) sysroots have the C++ standard
+library of LLVM:
 libc++, libc++abi and libunwind. You can compile C++26 programs
 (`-std=c++26`) and programs for all of the earlier standards. Exceptions
 and RTTI operate.
@@ -15,18 +16,18 @@ libstdc++.
 
 ## What you can use
 
-| Part | IRIX | Solaris | BSDs |
-|---|---|---|---|
-| Exceptions, RTTI, coroutines | yes | yes | yes |
-| `<ranges>`, `<format>`, `<print>`, `<expected>`, `<mdspan>`, `<flat_map>` | yes | yes | yes |
-| iostreams, `<sstream>`, `<fstream>` | yes | yes | yes |
-| `<filesystem>` | yes | yes | yes |
-| `std::thread`, `std::jthread`, mutexes, futures, `<latch>`, `<barrier>` | yes | yes | yes |
-| `thread_local` (with destructors) | yes | yes | yes |
-| `std::random_device` | yes | yes | yes |
-| `std::chrono::steady_clock` | yes | yes | yes |
-| The `"C.UTF-8"` locale | yes | yes | yes |
-| Time zones (`std::chrono::tzdb`, with `-fexperimental-library`) | yes | yes | yes |
+| Part | IRIX | Solaris | BSDs | Linux (IA-64) |
+|---|---|---|---|---|
+| Exceptions, RTTI, coroutines | yes | yes | yes | yes |
+| `<ranges>`, `<format>`, `<print>`, `<expected>`, `<mdspan>`, `<flat_map>` | yes | yes | yes | yes |
+| iostreams, `<sstream>`, `<fstream>` | yes | yes | yes | yes |
+| `<filesystem>` | yes | yes | yes | yes |
+| `std::thread`, `std::jthread`, mutexes, futures, `<latch>`, `<barrier>` | yes | yes | yes | yes |
+| `thread_local` (with destructors) | yes | yes | yes | yes |
+| `std::random_device` | yes | yes | yes | yes |
+| `std::chrono::steady_clock` | yes | yes | yes | yes |
+| The `"C.UTF-8"` locale | yes | yes | yes | yes |
+| Time zones (`std::chrono::tzdb`, with `-fexperimental-library`) | yes | yes | yes | yes |
 
 The threads are user-mode threads on one kernel thread. They change only
 when a thread blocks, sleeps or yields. The time zone database is the

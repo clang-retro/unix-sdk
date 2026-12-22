@@ -1,7 +1,7 @@
 # C++ details
 
-This page tells how the C++ library of the IRIX, Solaris and BSD sysroots
-operates, and what its limits are. For an overview, refer to [C++](cxx.md).
+This page tells how the C++ library of the IRIX, Solaris, BSD and Linux
+sysroots operates, and what its limits are. For an overview, refer to [C++](cxx.md).
 
 ## The files
 
@@ -36,9 +36,21 @@ Solaris drivers always give this option. The IRIX driver gives it when
 `clang++` links the program. A C program thus keeps the program headers
 of earlier versions.
 
+### Exceptions on Linux (IA-64)
+
+IA-64 does not use `.eh_frame`. Each function has an entry in the unwind
+table (`.IA_64.unwind`), and the linker puts the table in a segment of type
+`PT_IA_64_UNWIND`. libunwind finds this segment through the ELF header of
+the program (`__ehdr_start`). The unwind descriptors give the frame of each
+function, and the personality routine and the language-specific data come
+after them. libunwind also reads the register stack (`ar.bsp`) of each
+frame. For the details, refer to `ia64-exceptions.md` in the clang-retro
+documentation.
+
 ## Threads
 
-picolibc's UNIX layer has POSIX threads in user mode. All threads are in
+picolibc's UNIX layer has POSIX threads in user mode. The Linux layer
+uses the same threads on IA-64. All threads are in
 one process and one kernel thread. A thread runs until it blocks on a
 mutex, a condition variable or a join, or until it sleeps or yields. A
 system call that blocks (for example `read`) stops all threads.
@@ -53,6 +65,16 @@ Thus:
   loop.
 
 ## Thread-local variables
+
+On Linux (IA-64), `thread_local` variables use the thread pointer (`r13`),
+as GCC and glibc do. The start code of picolibc makes the TLS block of the
+main thread. `pthread_create` makes a TLS block for each new thread, and
+the thread switch changes `r13`. The destructors of `thread_local` objects
+use `__cxa_thread_atexit_impl` of picolibc, as on the other systems.
+Atomic waits use a timed backoff, not the `futex` system call: a `futex`
+wait would stop all of the threads.
+
+On IRIX, Solaris and the BSDs:
 
 These systems have no thread pointer for programs, or not on all of their
 releases. The clang driver thus compiles `thread_local` variables as
@@ -131,3 +153,7 @@ locales for languages or countries.
 
 - Locales: only `"C"` and `"C.UTF-8"`.
 - Shared libraries: the library is static only.
+- Linux (IA-64): `std::format` and `std::to_chars` write a `long double`
+  with the precision of `double`, as libc++ does on all targets where
+  `long double` is not `double`. `printf` writes all of the 64 bits of
+  the 80-bit format.

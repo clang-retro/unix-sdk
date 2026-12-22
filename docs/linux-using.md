@@ -17,7 +17,12 @@ Notes on IA-64:
 - The IA-64 back end writes assembly only. clang runs
   `ia64-unknown-linux-gnu-as` and `ia64-unknown-linux-gnu-ld` (GNU
   binutils). Put them on `PATH`.
-- C++ exceptions and shared libraries are not available yet.
+- C++: the sysroot has libc++, libc++abi and libunwind, with
+  exceptions and RTTI, for C++26 and the earlier standards. Use
+  `clang++`. Refer to [C++](cxx.md).
+- POSIX threads: the threads are in user mode, on one kernel thread.
+  A thread switch occurs only when a thread waits or sleeps.
+- Shared libraries are not available yet.
 
 ## Build the sysroot
 
