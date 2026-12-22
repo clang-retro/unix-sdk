@@ -85,5 +85,9 @@ The images for this SDK are `ghcr.io/clang-retro/irix`, `ghcr.io/clang-retro/sol
 
 Download `clang-retro-linux-x86_64.tar.xz` or
 `clang-retro-windows-x86_64.zip` from the
-[releases of dos-sdk](https://github.com/clang-retro/dos-sdk/releases).
+[releases of toolchain](https://github.com/clang-retro/toolchain/releases).
 Extract it in a directory, then add its `bin` directory to `PATH`.
+
+The IRIX, Solaris and BSD sysroots alone are in the
+[releases of unix-sdk](https://github.com/clang-retro/unix-sdk/releases), as
+`clang-retro-sysroot-NAME.tar.xz`. The install script gets them from there.

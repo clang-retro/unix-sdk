@@ -66,7 +66,7 @@ rm -rf "$pb" "$pi"
 meson setup "$pb" "$PICOLIBC_SRC" \
   --cross-file "$PICOLIBC_SRC/scripts/cross-clang-$triple.txt" \
   -Dos-linux=true -Dmultilib=false -Dsemihost=false -Dtests=false \
-  -Dposix-console=true -Dsingle-thread=true -Dthread-local-storage=false \
+  -Dposix-console=true -Dsingle-thread=true -Dthread-local-storage=false -Dmb-capable=true \
   -Dio-long-double=true -Dinitfini=true -Dspecsdir=none \
   --prefix="$pi" >"$WORK/picolibc.log" 2>&1 ||
   { tail -20 "$WORK/picolibc.log"; exit 1; }

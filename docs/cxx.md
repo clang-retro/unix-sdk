@@ -10,7 +10,9 @@ and RTTI operate.
       -std=c++26 -static hello.cpp -o hello
 
 Use `clang++` to link. It adds `-lc++` and, on IRIX, the linker option that
-the unwinder needs.
+the unwinder needs. For NetBSD on m68k, MIPS and little-endian MIPS, also
+give `-stdlib=libc++`, because clang's default for these targets is
+libstdc++.
 
 ## What you can use
 
@@ -24,11 +26,12 @@ the unwinder needs.
 | `thread_local` (with destructors) | yes | yes | yes | yes |
 | `std::random_device` | yes | yes | yes | yes |
 | `std::chrono::steady_clock` | yes | yes | yes | yes |
-| Locales other than `"C"` | no | no | no | no |
-| Time zones (`std::chrono::tzdb`) | no | no | no | no |
+| The `"C.UTF-8"` locale | yes | yes | yes | yes |
+| Time zones (`std::chrono::tzdb`, with `-fexperimental-library`) | yes | yes | yes | yes |
 
 The threads are user-mode threads on one kernel thread. They change only
-when a thread blocks, sleeps or yields. Refer to
+when a thread blocks, sleeps or yields. The time zone database is the
+file `tzdata.zi` of the sysroot: copy it to the target system. Refer to
 [C++ details](cxx-details.md) for the limits and how each part operates.
 
 ## The test

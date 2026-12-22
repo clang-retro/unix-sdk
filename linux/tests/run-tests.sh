@@ -93,11 +93,14 @@ for o in -O0 -O2; do
   fi
 done
 
-# C++26 with libc++, exceptions and RTTI: the general test of the SDKs and
-# the checks for the IA-64 code generator.
+# C++26 with libc++, exceptions and RTTI: the general test of the SDKs (with
+# the time zone database of the sysroot, TZDIR) and the checks for the IA-64
+# code generator.
 if [ "${CXXTEST:-yes}" != no ]; then
+  TZDIR=$(cd "$SYSROOT" && pwd)/usr/share/zoneinfo
+  export TZDIR
   for o in -O0 -O2; do
-    cc=$CXX build cxx26test$o "$here/../examples/cxx26test.cpp" -std=c++26 $o &&
+    cc=$CXX build cxx26test$o "$here/../examples/cxx26test.cpp" -std=c++26 -fexperimental-library $o &&
       check cxx26test$o 0 "cxx26test: static destructor ran" "./cxx26test$o"
   done
   for o in -O0 -O1 -O2 -Os; do

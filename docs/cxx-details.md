@@ -1,8 +1,7 @@
 # C++ details
 
 This page tells how the C++ library of the IRIX, Solaris, BSD and Linux
-sysroots
-operates, and what its limits are. For an overview, refer to [C++](cxx.md).
+sysroots operates, and what its limits are. For an overview, refer to [C++](cxx.md).
 
 ## The files
 
@@ -17,6 +16,7 @@ clang-retro/llvm for the sysroot. It puts these files in the sysroot:
 | `usr/lib/libunwind.a` | libunwind |
 | `usr/lib/libc++experimental.a` | the experimental parts of libc++ |
 | `usr/lib/libpthread.a` | an empty library: the threads are in `libc.a` |
+| `usr/share/zoneinfo/tzdata.zi`, `leap-seconds.list` | the IANA time zone database (public domain) |
 
 For IRIX, each ABI has its library directory (`usr/lib`, `usr/lib32`,
 `usr/lib64`). The script reads the symbols of `libc.a` to find what the C
@@ -126,14 +126,32 @@ On the BSDs, `std::random_device` calls `arc4random`. picolibc seeds
 `std::random_device` throws `std::system_error`. Solaris before 8 and IRIX
 have no `/dev/urandom` unless you install a driver for it.
 
+## Time zones
+
+`std::chrono::tzdb`, `locate_zone`, `zoned_time` and `current_zone` are
+in `libc++experimental.a`. Compile and link with `-fexperimental-library`.
+libc++ reads the IANA database from the text file `tzdata.zi`. These
+systems keep their own zoneinfo files in the compiled format, which
+libc++ does not read. Thus the sysroot has `tzdata.zi` and
+`leap-seconds.list` in `usr/share/zoneinfo`, from the tzdata of the
+build host (`TZDATA` of `build-libcxx.sh` names another directory).
+
+Copy the two files to the target system. libc++ reads them from the
+directory that the environment variable `TZDIR` names, or else from
+`/usr/share/zoneinfo`. `current_zone()` uses the zone name in `TZ` (for
+example `EST5EDT` or `Europe/Paris`), or else the target of the symbolic
+link `/etc/localtime`.
+
+## Locales
+
+The C library is built with multibyte support (`mb-capable`). The
+`"C.UTF-8"` locale converts between UTF-8 and wide characters:
+`std::locale("C.UTF-8")` and its `codecvt` facet operate. There are no
+locales for languages or countries.
+
 ## Limits
 
-- Locales: only the `"C"` locale. picolibc has no other locales for the
-  C++ library.
-- Time zones: `std::chrono::tzdb`, `std::chrono::zoned_time` and
-  `std::chrono::current_zone` are not in the library. These systems keep
-  their time zone files in formats that differ, and the sysroot has no
-  time zone database.
+- Locales: only `"C"` and `"C.UTF-8"`.
 - Shared libraries: the library is static only.
 - Linux (IA-64): `std::format` and `std::to_chars` write a `long double`
   with the precision of `double`, as libc++ does on all targets where

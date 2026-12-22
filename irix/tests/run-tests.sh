@@ -83,9 +83,12 @@ for abi in o32 n32 n64; do
   else
     bad "build exit3-$abi"
   fi
-  # C++26 with libc++, exceptions and RTTI.
+  # C++26 with libc++, exceptions and RTTI, with the time zone database
+  # of the sysroot (TZDIR).
   if [ "${CXXTEST:-yes}" != no ]; then
-    if $CXX $flags -std=c++26 -O2 "$here/../examples/cxx26test.cpp" -o "$out/cxx26test-$abi"; then
+    TZDIR=$(cd "$SYSROOT" && pwd)/usr/share/zoneinfo
+    export TZDIR
+    if $CXX $flags -std=c++26 -fexperimental-library -O2 "$here/../examples/cxx26test.cpp" -o "$out/cxx26test-$abi"; then
       ok "build cxx26test-$abi"
       check "cxx26test-$abi" $abi 0 "cxx26test: static destructor ran" "./cxx26test-$abi"
     else

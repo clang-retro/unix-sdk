@@ -81,7 +81,8 @@ enum {
     L_rename = 38, L_mkdir = 39, L_rmdir = 40, L_brk = 45, L_ioctl = 54,
     L_getppid = 64, L_gettimeofday = 78, L_llseek = 140, L_mmap2 = 192,
     L_stat64 = 195, L_lstat64 = 196, L_fstat64 = 197, L_getuid32 = 199,
-    L_getdents64 = 220, L_exit_group = 252,
+    L_getdents64 = 220, L_exit_group = 252, L_chmod = 15, L_symlink = 83,
+    L_readlink = 85, L_fchmod = 94, L_truncate64 = 193, L_ftruncate64 = 194,
 };
 
 /* FreeBSD system call numbers (the 4.4BSD ones, which FreeBSD 3 and later
@@ -92,7 +93,10 @@ enum {
     B_getuid = 24, B_access = 33, B_kill = 37, B_getppid = 39,
     B_ioctl = 54, B_gettimeofday = 116, B_rename = 128, B_mkdir = 136,
     B_rmdir = 137, B_stat = 188, B_fstat = 189, B_lstat = 190,
-    B_getdirentries = 196, B_mmap = 197, B_lseek = 199,
+    B_getdirentries = 196, B_mmap = 197, B_lseek = 199, B_chmod = 15,
+    B_symlink = 57, B_readlink = 58, B_fchmod = 124,
+    B_truncate = 200, B_ftruncate = 201, /* with a pad word */
+    F_truncate = 479, F_ftruncate = 480, /* FreeBSD 7 and later */
     F_getdirentries64 = 554, /* FreeBSD 12 and later */
 };
 
@@ -251,7 +255,9 @@ static long obsd_call(uint32_t n)
     case B_exit: case B_read: case B_write: case B_open: case B_close:
     case B_unlink: case B_chdir: case B_break: case B_getpid: case B_access:
     case B_ioctl: case B_rename: case B_mkdir: case B_rmdir:
+    case B_chmod: case B_symlink: case B_readlink: case B_fchmod:
         return n;
+    case B_truncate: case B_ftruncate: return obsd_era < 4 ? n : -1;
     case O_sysctl: return O_SYSCTL;
     case B_kill: return obsd_era < 3 ? B_kill : -1;
     case O_kill59: return obsd_era >= 3 ? B_kill : -1;
@@ -604,6 +610,20 @@ int main(int argc, char **argv)
             case B_rename: nr = L_rename; goto two;
             case B_mkdir: nr = L_mkdir; goto two;
             case B_rmdir: nr = L_rmdir; goto one;
+            case B_chmod: nr = L_chmod; goto two;
+            case B_fchmod: nr = L_fchmod; goto two;
+            case B_symlink: nr = L_symlink; goto two;
+            case B_readlink: nr = L_readlink; goto three;
+            case B_truncate: case B_ftruncate:
+                /* (path or fd, pad, off_t) -> truncate64(path or fd, lo, hi) */
+                nr = call == B_truncate ? L_truncate64 : L_ftruncate64;
+                la[0] = arg[0]; la[1] = arg[2]; la[2] = arg[3];
+                break;
+            case F_truncate: case F_ftruncate:
+                if (os != OS_FREEBSD)
+                    break;
+                nr = call == F_truncate ? L_truncate64 : L_ftruncate64;
+                goto three;
             case B_stat: case N_stat:
                 if ((call == B_stat) == (os == OS_NETBSD))
                     break;

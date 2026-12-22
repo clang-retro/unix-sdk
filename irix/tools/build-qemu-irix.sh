@@ -32,9 +32,10 @@ git -C "$WORK/src" fetch -q --depth 1 origin "$QEMU_IRIX_SHA"
 git -C "$WORK/src" checkout -q -f FETCH_HEAD
 git -C "$WORK/src" clean -q -fdx
 
-# qemu-solaris knows Solaris 11's *at calls (openat, fstatat, ...) but
-# passes their AT_FDCWD and flags to Linux as they are, writes fstatat's
-# result to the wrong argument and always says SunOS 5.7. This makes it
+# qemu-solaris knows Solaris 11's *at calls (openat, fstatat, symlinkat,
+# fchmodat, ...) but passes their AT_FDCWD and flags to Linux as they are, writes fstatat's
+# result to the wrong argument, fails fstatat and fchmodat with no path
+# (the Solaris 11 fstat and fchmod) and always says SunOS 5.7. This makes it
 # run programs as Solaris 11 does with -r 5.11, which also turns away the
 # calls Solaris 11 dropped (open, stat and the others) with ENOSYS.
 # qemu-solarisx86 is a new target for Solaris programs on x86 (32-bit),
@@ -304,7 +305,7 @@ index 0000000..0d125c2
 +
 +#endif /* SOLARISX86_TARGET_SIGNAL_H */
 diff --git a/linux-user/syscall.c b/linux-user/syscall.c
-index f9bc06a..a69b8e3 100644
+index f9bc06a..0b6f1d1 100644
 --- a/linux-user/syscall.c
 +++ b/linux-user/syscall.c
 @@ -120,6 +120,14 @@
@@ -402,12 +403,30 @@ index f9bc06a..a69b8e3 100644
                                    target_to_host_bitmask(arg3, fcntl_flags_tbl),
                                    arg4));
          fd_trans_unregister(ret);
+@@ -8556,7 +8605,7 @@ abi_long do_syscall(void *cpu_env, int num, abi_long arg1,
+             if (!p || !p2)
+                 ret = -TARGET_EFAULT;
+             else
+-                ret = get_errno(linkat(arg1, p, arg3, p2, arg5));
++                ret = get_errno(linkat(sol_dirfd(arg1), p, sol_dirfd(arg3), p2, sol_atflags(arg5)));
+             unlock_user(p, arg2, 0);
+             unlock_user(p2, arg4, 0);
+         }
 @@ -8574,7 +8623,7 @@ abi_long do_syscall(void *cpu_env, int num, abi_long arg1,
      case TARGET_NR_unlinkat:
          if (!(p = lock_user_string(arg2)))
              goto efault;
 -        ret = get_errno(unlinkat(arg1, p, arg3));
 +        ret = get_errno(unlinkat(sol_dirfd(arg1), p, sol_atflags(arg3)));
+         unlock_user(p, arg2, 0);
+         break;
+ #endif
+@@ -8719,7 +8768,7 @@ abi_long do_syscall(void *cpu_env, int num, abi_long arg1,
+     case TARGET_NR_mknodat:
+         if (!(p = lock_user_string(arg2)))
+             goto efault;
+-        ret = get_errno(mknodat(arg1, p, arg3, arg4));
++        ret = get_errno(mknodat(sol_dirfd(arg1), p, arg3, arg4));
          unlock_user(p, arg2, 0);
          break;
  #endif
@@ -447,7 +466,43 @@ index f9bc06a..a69b8e3 100644
          unlock_user(p, arg2, 0);
          break;
  #endif
-@@ -10659,11 +10708,21 @@ abi_long do_syscall(void *cpu_env, int num, abi_long arg1,
+@@ -9967,7 +10016,7 @@ abi_long do_syscall(void *cpu_env, int num, abi_long arg1,
+             if (!p || !p2)
+                 ret = -TARGET_EFAULT;
+             else
+-                ret = get_errno(symlinkat(p, arg2, p2));
++                ret = get_errno(symlinkat(p, sol_dirfd(arg2), p2));
+             unlock_user(p2, arg3, 0);
+             unlock_user(p, arg1, 0);
+         }
+@@ -10023,7 +10072,7 @@ abi_long do_syscall(void *cpu_env, int num, abi_long arg1,
+                 ret = temp == NULL ? get_errno(-1) : strlen(real) ;
+                 snprintf((char *)p2, arg4, "%s", real);
+             } else {
+-                ret = get_errno(readlinkat(arg1, path(p), p2, arg4));
++                ret = get_errno(readlinkat(sol_dirfd(arg1), path(p), p2, arg4));
+             }
+             unlock_user(p2, arg3, ret);
+             unlock_user(p, arg2, 0);
+@@ -10195,9 +10244,16 @@ abi_long do_syscall(void *cpu_env, int num, abi_long arg1,
+         break;
+ #if defined(TARGET_NR_fchmodat)
+     case TARGET_NR_fchmodat:
++#ifdef TARGET_ABI_SOLARIS
++        /* Solaris: fchmodat(fd, NULL, ...) is fchmod(fd). */
++        if (arg2 == 0) {
++            ret = get_errno(fchmod(arg1, arg3));
++            break;
++        }
++#endif
+         if (!(p = lock_user_string(arg2)))
+             goto efault;
+-        ret = get_errno(fchmodat(arg1, p, arg3, 0));
++        ret = get_errno(fchmodat(sol_dirfd(arg1), p, arg3, 0));
+         unlock_user(p, arg2, 0);
+         break;
+ #endif
+@@ -10659,11 +10715,21 @@ abi_long do_syscall(void *cpu_env, int num, abi_long arg1,
          break;
  #ifdef TARGET_NR_fstatat
      case TARGET_NR_fstatat:
@@ -474,7 +529,7 @@ index f9bc06a..a69b8e3 100644
  #endif
  #ifdef TARGET_NR_olduname
      case TARGET_NR_olduname:
-@@ -10877,7 +10936,7 @@ abi_long do_syscall(void *cpu_env, int num, abi_long arg1,
+@@ -10877,7 +10943,7 @@ abi_long do_syscall(void *cpu_env, int num, abi_long arg1,
          }
          break;
  #endif
@@ -483,7 +538,7 @@ index f9bc06a..a69b8e3 100644
      case TARGET_NR_modify_ldt:
          ret = do_modify_ldt(cpu_env, arg1, arg2, arg3);
          break;
-@@ -11901,7 +11960,7 @@ abi_long do_syscall(void *cpu_env, int num, abi_long arg1,
+@@ -11901,7 +11967,7 @@ abi_long do_syscall(void *cpu_env, int num, abi_long arg1,
  #ifdef TARGET_NR_getuid
      case TARGET_NR_getuid:
  #ifdef TARGET_ABI_SOLARIS
@@ -492,7 +547,7 @@ index f9bc06a..a69b8e3 100644
  #endif
  #ifdef TARGET_ABI_IRIX
          ((CPUMIPSState*)cpu_env)->active_tc.gpr[3] = high2lowuid(geteuid());
-@@ -11912,7 +11971,7 @@ abi_long do_syscall(void *cpu_env, int num, abi_long arg1,
+@@ -11912,7 +11978,7 @@ abi_long do_syscall(void *cpu_env, int num, abi_long arg1,
  #ifdef TARGET_NR_getgid
      case TARGET_NR_getgid:
  #ifdef TARGET_ABI_SOLARIS
@@ -501,7 +556,18 @@ index f9bc06a..a69b8e3 100644
  #endif
  #ifdef TARGET_ABI_IRIX
          ((CPUMIPSState*)cpu_env)->active_tc.gpr[3] = high2lowuid(getegid());
-@@ -14054,7 +14113,8 @@ abi_long do_syscall(void *cpu_env, int num, abi_long arg1,
+@@ -11987,8 +12053,8 @@ abi_long do_syscall(void *cpu_env, int num, abi_long arg1,
+     case TARGET_NR_fchownat:
+         if (!(p = lock_user_string(arg2))) 
+             goto efault;
+-        ret = get_errno(fchownat(arg1, p, low2highuid(arg3),
+-                                 low2highgid(arg4), arg5));
++        ret = get_errno(fchownat(sol_dirfd(arg1), p, low2highuid(arg3),
++                                 low2highgid(arg4), sol_atflags(arg5)));
+         unlock_user(p, arg2, 0);
+         break;
+ #endif
+@@ -14054,7 +14120,8 @@ abi_long do_syscall(void *cpu_env, int num, abi_long arg1,
              strncpy(target_buf, "SunOS", arg3-1);
              break;
          case TARGET_NR_sysinfo_release:
