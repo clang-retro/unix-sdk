@@ -25,6 +25,9 @@
  * tests can try each of them: for example -r 200311 for 3.4, 200411 for
  * 3.6, 201405 for 5.5, 201605 for 5.9 and 202204 for 7.1.
  *
+ * Directory reads (getdirentries and getdents, in the entry form of each
+ * BSD and release) are made from Linux's getdents64.
+ *
  * Only what the C library in the sysroot uses is translated; any other
  * call fails with ENOSYS, and -v prints each call. Needs an x86-64 or i386
  * Linux host that runs 32-bit programs.
@@ -78,7 +81,8 @@ enum {
     L_rename = 38, L_mkdir = 39, L_rmdir = 40, L_brk = 45, L_ioctl = 54,
     L_getppid = 64, L_gettimeofday = 78, L_llseek = 140, L_mmap2 = 192,
     L_stat64 = 195, L_lstat64 = 196, L_fstat64 = 197, L_getuid32 = 199,
-    L_exit_group = 252,
+    L_getdents64 = 220, L_exit_group = 252, L_chmod = 15, L_symlink = 83,
+    L_readlink = 85, L_fchmod = 94, L_truncate64 = 193, L_ftruncate64 = 194,
 };
 
 /* FreeBSD system call numbers (the 4.4BSD ones, which FreeBSD 3 and later
@@ -89,10 +93,14 @@ enum {
     B_getuid = 24, B_access = 33, B_kill = 37, B_getppid = 39,
     B_ioctl = 54, B_gettimeofday = 116, B_rename = 128, B_mkdir = 136,
     B_rmdir = 137, B_stat = 188, B_fstat = 189, B_lstat = 190,
-    B_mmap = 197, B_lseek = 199,
+    B_getdirentries = 196, B_mmap = 197, B_lseek = 199, B_chmod = 15,
+    B_symlink = 57, B_readlink = 58, B_fchmod = 124,
+    B_truncate = 200, B_ftruncate = 201, /* with a pad word */
+    F_truncate = 479, F_ftruncate = 480, /* FreeBSD 7 and later */
+    F_getdirentries64 = 554, /* FreeBSD 12 and later */
 };
 
-enum { X_none, X_break, X_stat, X_lseek, X_sysctl, X_tv64, X_pbreak };
+enum { X_none, X_break, X_stat, X_lseek, X_sysctl, X_tv64, X_pbreak, X_dents };
 
 static int    verbose;
 static pid_t  child;
@@ -233,8 +241,9 @@ enum {
     O_sysctl = 202, O_stat55 = 38, O_lstat55 = 40, O_fstat55 = 53,
     O_gettimeofday55 = 67, O_kill59 = 122, O_lseek71 = 166,
     O_stat36 = 291, O_fstat36 = 292, O_lstat36 = 293,
+    O_getdents55 = 99, O_getdirentries49 = 312,
     /* Calls with no FreeBSD number of their own here. */
-    O_SYSCTL = 10000, O_LSEEK_NOPAD, O_GETTIMEOFDAY64,
+    O_SYSCTL = 10000, O_LSEEK_NOPAD, O_GETTIMEOFDAY64, O_GETDENTS64,
 };
 
 /* Turn an OpenBSD call number of the release in obsd_era into a FreeBSD
@@ -246,7 +255,9 @@ static long obsd_call(uint32_t n)
     case B_exit: case B_read: case B_write: case B_open: case B_close:
     case B_unlink: case B_chdir: case B_break: case B_getpid: case B_access:
     case B_ioctl: case B_rename: case B_mkdir: case B_rmdir:
+    case B_chmod: case B_symlink: case B_readlink: case B_fchmod:
         return n;
+    case B_truncate: case B_ftruncate: return obsd_era < 4 ? n : -1;
     case O_sysctl: return O_SYSCTL;
     case B_kill: return obsd_era < 3 ? B_kill : -1;
     case O_kill59: return obsd_era >= 3 ? B_kill : -1;
@@ -263,12 +274,77 @@ static long obsd_call(uint32_t n)
     case O_stat55: return obsd_era >= 2 ? B_stat : -1;
     case O_fstat55: return obsd_era >= 2 ? B_fstat : -1;
     case O_lstat55: return obsd_era >= 2 ? B_lstat : -1;
+    case B_getdirentries: case O_getdirentries49:
+        return obsd_era < 2 ? B_getdirentries : -1;
+    case O_getdents55: return obsd_era >= 2 ? O_GETDENTS64 : -1;
     default: return -1;
     }
 }
 
-/* NetBSD's __stat13 calls (compat_30 in NetBSD 3.0 and later). */
-enum { N_stat = 278, N_fstat = 279, N_lstat = 280 };
+/* NetBSD's __stat13 calls (compat_30 in NetBSD 3.0 and later), and its
+ * getdents calls. */
+enum { N_stat = 278, N_fstat = 279, N_lstat = 280, N_getdents = 272, N_getdents30 = 390 };
+
+/* The forms of the BSD directory entries, as in picolibc's
+ * libos/bsd/bsd-file.c:
+ *   0: fileno (32 bits), reclen, type, namlen (8 bits), name
+ *   1: fileno (64 bits), offset, reclen, type, pad, namlen (16 bits), pad,
+ *      name (FreeBSD 12 and later)
+ *   2: fileno (64 bits), reclen, namlen (16 bits), type, name (NetBSD 3.0
+ *      and later)
+ *   3: fileno (64 bits), offset, reclen, type, namlen (8 bits), pad, name
+ *      (OpenBSD 5.5 and later) */
+static int dent_form;
+
+/* Linux directory entries (struct linux_dirent64), n bytes at l, to BSD
+ * entries of form dent_form at b. Returns the size of the BSD entries.
+ * A BSD entry is at most two times the size of the Linux entry, so b
+ * must hold 2 * n bytes. */
+static size_t dents_to_bsd(const unsigned char *l, size_t n, unsigned char *b)
+{
+    size_t out = 0;
+    for (size_t o = 0; o + 19 < n;) {
+        uint64_t ino, off;
+        uint16_t lreclen, namlen, reclen;
+        memcpy(&ino, l + o, 8);
+        memcpy(&off, l + o + 8, 8);
+        memcpy(&lreclen, l + o + 16, 2);
+        uint8_t     type = l[o + 18];
+        const char *name = (const char *)l + o + 19;
+        namlen = (uint16_t)strnlen(name, lreclen - 19);
+        if (dent_form != 1 && dent_form != 2 && namlen > 255)
+            namlen = 255;
+        unsigned char *d = b + out;
+        size_t         hdr = dent_form == 0 ? 8 : dent_form == 2 ? 13 : 24;
+        size_t         align = dent_form == 0 ? 4 : 8;
+        reclen = (uint16_t)((hdr + namlen + 1 + align - 1) & ~(align - 1));
+        memset(d, 0, reclen);
+#define D16(o, v) do { uint16_t v_ = (uint16_t)(v); memcpy(d + (o), &v_, 2); } while (0)
+#define D32(o, v) do { uint32_t v_ = (uint32_t)(v); memcpy(d + (o), &v_, 4); } while (0)
+#define D64(o, v) do { uint64_t v_ = (uint64_t)(v); memcpy(d + (o), &v_, 8); } while (0)
+        switch (dent_form) {
+        case 0:
+            D32(0, ino); D16(4, reclen); d[6] = type; d[7] = (uint8_t)namlen;
+            break;
+        case 1:
+            D64(0, ino); D64(8, off); D16(16, reclen); d[18] = type; D16(20, namlen);
+            break;
+        case 2:
+            D64(0, ino); D16(8, reclen); D16(10, namlen); d[12] = type;
+            break;
+        default:
+            D64(0, ino); D64(8, off); D16(16, reclen); d[18] = type; d[19] = (uint8_t)namlen;
+            break;
+        }
+#undef D16
+#undef D32
+#undef D64
+        memcpy(d + hdr, name, namlen);
+        out += reclen;
+        o += lreclen ? lreclen : n;
+    }
+    return out;
+}
 
 /* Size of the BSD struct stat, which the Linux struct stat64 (96 bytes)
  * is written into first. */
@@ -490,7 +566,7 @@ int main(int argc, char **argv)
             if (os == OS_OPENBSD)
                 call = obsd_call(bnr);
             else if (call == O_sysctl || call == O_SYSCTL || call == O_LSEEK_NOPAD ||
-                     call == O_GETTIMEOFDAY64)
+                     call == O_GETTIMEOFDAY64 || call == O_GETDENTS64)
                 call = -1;
             switch (call) {
             case B_exit: nr = L_exit_group; la[0] = arg[0]; break;
@@ -534,6 +610,20 @@ int main(int argc, char **argv)
             case B_rename: nr = L_rename; goto two;
             case B_mkdir: nr = L_mkdir; goto two;
             case B_rmdir: nr = L_rmdir; goto one;
+            case B_chmod: nr = L_chmod; goto two;
+            case B_fchmod: nr = L_fchmod; goto two;
+            case B_symlink: nr = L_symlink; goto two;
+            case B_readlink: nr = L_readlink; goto three;
+            case B_truncate: case B_ftruncate:
+                /* (path or fd, pad, off_t) -> truncate64(path or fd, lo, hi) */
+                nr = call == B_truncate ? L_truncate64 : L_ftruncate64;
+                la[0] = arg[0]; la[1] = arg[2]; la[2] = arg[3];
+                break;
+            case F_truncate: case F_ftruncate:
+                if (os != OS_FREEBSD)
+                    break;
+                nr = call == F_truncate ? L_truncate64 : L_ftruncate64;
+                goto three;
             case B_stat: case N_stat:
                 if ((call == B_stat) == (os == OS_NETBSD))
                     break;
@@ -554,6 +644,19 @@ int main(int argc, char **argv)
                 break;
             case O_GETTIMEOFDAY64:
                 nr = L_gettimeofday; extra = X_tv64; goto two;
+            case B_getdirentries: case N_getdents: case N_getdents30:
+            case F_getdirentries64: case O_GETDENTS64:
+                /* getdents64(fd, buf, half of the size): the BSD entries
+                 * made from them on the way out fit in buf. */
+                dent_form = call == F_getdirentries64 ? 1
+                            : call == N_getdents30 ? 2
+                            : call == O_GETDENTS64 ? 3 : 0;
+                if ((call == N_getdents30 && os != OS_NETBSD) ||
+                    (call == F_getdirentries64 && os != OS_FREEBSD))
+                    break;
+                nr = L_getdents64; la[0] = arg[0]; la[1] = arg[1]; la[2] = arg[2] / 2;
+                extra = X_dents;
+                break;
             case O_LSEEK_NOPAD:
                 /* lseek(fd, off_t, whence) -> _llseek(fd, hi, lo, &res, whence) */
                 scratch = (sp - 256) & ~7u;
@@ -651,6 +754,19 @@ int main(int argc, char **argv)
                     memcpy(b + 8, &tv[1], 4);
                     wmem(arg[0], b, 12);
                 }
+                break;
+            }
+            case X_dents: {
+                unsigned char *l = malloc((size_t)res + 1), *b = malloc(2 * (size_t)res + 1);
+                if (l && b && rmem(arg[1], l, (size_t)res) == 0) {
+                    size_t out = dents_to_bsd(l, (size_t)res, b);
+                    wmem(arg[1], b, out);
+                    res = (int32_t)out;
+                } else {
+                    err = 12; /* ENOMEM */
+                }
+                free(l);
+                free(b);
                 break;
             }
             case X_lseek: {

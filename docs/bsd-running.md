@@ -42,8 +42,10 @@ x86-64 hosts do) and that allows `ptrace`.
     ./bsdrun -v ./hello          # print each system call
     ./bsdrun -r 200311 ./hello   # an OpenBSD program, as on OpenBSD 3.4
 
-bsdrun translates only the calls that the C library makes. Other calls
-fail with `ENOSYS`. When an OpenBSD program asks for the release, bsdrun
+bsdrun translates only the calls that the C library makes: files,
+directories, `stat`, links (`symlink`, `readlink`), `chmod`, `fchmod`,
+`truncate`, `ftruncate`, time, `mmap` and the heap. Other calls, for
+example `statfs`, fail with `ENOSYS`. When an OpenBSD program asks for the release, bsdrun
 gives 8.0, or the `kern.osrevision` value of `-r` (200311 for 3.4, 200411
 for 3.6, 201405 for 5.5, 201605 for 5.9, 202204 for 7.1). It gives the
 program the calls and structures of that release. For a static PIE,

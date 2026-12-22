@@ -13,6 +13,9 @@
 #   PICOLIBC_SRC  clang-retro/picolibc checkout
 #   WORK          build directory (default: ./build-irix)
 #   ABIS          the ABIs to build (default: o32 n32 n64)
+#   CXXLIB        no: do not build the C++ library (libc++, libc++abi and
+#                 libunwind, with tools/build-libcxx.sh). It needs the
+#                 runtimes, libcxx, libcxxabi and libunwind of LLVM_SRC.
 #
 # OUT gets the layout of an IRIX system, which the driver looks for in
 # <bin>/../mips-sgi-irix or --sysroot:
@@ -21,6 +24,10 @@
 #   usr/lib/    crt1.o libc.a libm.a libclang_rt.builtins.a   o32 (MIPS II)
 #   usr/lib32/  the same                                      n32 (MIPS III)
 #   usr/lib64/  the same                                      64  (MIPS III)
+#
+# With the C++ library (refer to tools/build-libcxx.sh), each library
+# directory also has libc++.a, libc++abi.a and libunwind.a, and
+# usr/include/c++/v1/ has the libc++ headers.
 #
 # Everything in it can be redistributed. Nothing from IRIX is used.
 set -e
@@ -52,7 +59,7 @@ for abi in $ABIS; do
   meson setup "$pb" "$PICOLIBC_SRC" \
     --cross-file "$PICOLIBC_SRC/scripts/cross-clang-mips-sgi-irix-$abi.txt" \
     -Dos-irix=true -Dmultilib=false -Dpicocrt=false \
-    -Dsemihost=false -Dtests=false -Dposix-console=true -Dsingle-thread=true \
+    -Dsemihost=false -Dtests=false -Dposix-console=true -Dsingle-thread=true -Dmb-capable=true \
     -Dthread-local-storage=false -Dspecsdir=none \
     --prefix="$pi" >"$WORK/picolibc-$abi.log" 2>&1 ||
     { tail -20 "$WORK/picolibc-$abi.log"; exit 1; }
@@ -85,5 +92,11 @@ for abi in $ABIS; do
   ninja -C "$bb" >>"$WORK/builtins-$abi.log" 2>&1 ||
     { grep -E 'error|FAILED' "$WORK/builtins-$abi.log" | head -20; exit 1; }
   cp "$bb"/lib/irix-$abi/libclang_rt.builtins-*.a "$out/usr/$lib/libclang_rt.builtins.a"
+
+  # The C++ library.
+  if [ "${CXXLIB:-yes}" != no ]; then
+    BIN=$BIN LLVM_SRC=$LLVM_SRC TARGET=$triple FLAGS=$flags LIBDIR=usr/$lib \
+      WORK=$WORK/libcxx-$abi sh "$(dirname "$0")/../tools/build-libcxx.sh" "$out"
+  fi
 done
 echo "sysroot written to $out"

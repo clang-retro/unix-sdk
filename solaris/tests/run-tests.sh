@@ -8,7 +8,8 @@
 #
 #   CC=.../bin/clang SYSROOT=... QEMU_DIR=... solaris/tests/run-tests.sh [OUT]
 #
-# CC is clang from clang-retro/llvm, with the sysroot made by
+# CC is clang from clang-retro/llvm (CXX, default $CC++, is clang++; CXXTEST=no
+# skips the C++ test), with the sysroot made by
 # build-sysroot.sh in <bin>/../sparc-sun-solaris (or i386-pc-solaris) or
 # given by SYSROOT. ARCH is sparc (default) or i386. QEMU_DIR has
 # qemu-solaris and qemu-solarisx86 (default: from PATH). OUT (default
@@ -24,6 +25,7 @@
 set -e
 here=$(cd "$(dirname "$0")/.." && pwd)
 CC=${CC:-clang}
+CXX=${CXX:-${CC}++}
 out=${1:-$PWD/tests-out}
 mkdir -p "$out"
 out=$(cd "$out" && pwd)
@@ -96,6 +98,21 @@ if $CC $flags $cpu -O2 "$out/exit3.c" -o "$out/exit3-$ARCH"; then
   check "exit3-$ARCH" 3 "" "./exit3-$ARCH"
 else
   bad "build exit3-$ARCH"
+fi
+# C++26 with libc++, exceptions and RTTI (examples/cxx26test.cpp), with
+# the time zone database of the sysroot (TZDIR).
+if [ "${CXXTEST:-yes}" != no ]; then
+  TZDIR=$(cd "$SYSROOT" && pwd)/usr/share/zoneinfo
+  export TZDIR
+  for o in -O0 -O2; do
+    n=$ARCH$o
+    if $CXX $flags $cpu -std=c++26 -fexperimental-library $o "$here/../examples/cxx26test.cpp" -o "$out/cxx26test$n"; then
+      ok "build cxx26test$n"
+      check "cxx26test$n" 0 "cxx26test: static destructor ran" "./cxx26test$n"
+    else
+      bad "build cxx26test$n"
+    fi
+  done
 fi
 if [ "$ARCH" = sparc ]; then
   # V8+ (for UltraSPARC): links with the V8 library; the output is V8+.

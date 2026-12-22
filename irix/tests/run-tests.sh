@@ -7,13 +7,15 @@
 #
 #   CC=.../bin/clang SYSROOT=... QEMU_DIR=... irix/tests/run-tests.sh [OUT]
 #
-# CC is clang from clang-retro/llvm, with the sysroot made by
+# CC is clang from clang-retro/llvm (CXX, default $CC++, is clang++; CXXTEST=no
+# skips the C++ test), with the sysroot made by
 # build-sysroot.sh in <bin>/../mips-sgi-irix or given by SYSROOT. QEMU_DIR
 # has qemu-irix, qemu-irixn32 and qemu-irix64 (default: from PATH). OUT
 # (default ./tests-out) gets the programs and their output.
 set -e
 here=$(cd "$(dirname "$0")/.." && pwd)
 CC=${CC:-clang}
+CXX=${CXX:-${CC}++}
 out=${1:-$PWD/tests-out}
 mkdir -p "$out"
 out=$(cd "$out" && pwd)
@@ -80,6 +82,18 @@ for abi in o32 n32 n64; do
     check "exit3-$abi" $abi 3 "" "./exit3-$abi"
   else
     bad "build exit3-$abi"
+  fi
+  # C++26 with libc++, exceptions and RTTI, with the time zone database
+  # of the sysroot (TZDIR).
+  if [ "${CXXTEST:-yes}" != no ]; then
+    TZDIR=$(cd "$SYSROOT" && pwd)/usr/share/zoneinfo
+    export TZDIR
+    if $CXX $flags -std=c++26 -fexperimental-library -O2 "$here/../examples/cxx26test.cpp" -o "$out/cxx26test-$abi"; then
+      ok "build cxx26test-$abi"
+      check "cxx26test-$abi" $abi 0 "cxx26test: static destructor ran" "./cxx26test-$abi"
+    else
+      bad "build cxx26test-$abi"
+    fi
   fi
 done
 exit $fail

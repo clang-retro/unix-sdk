@@ -18,6 +18,9 @@
 #   LLVM_SRC      clang-retro/llvm checkout (compiler-rt)
 #   PICOLIBC_SRC  clang-retro/picolibc checkout
 #   WORK          build directory (default: ./build-$TARGET)
+#   CXXLIB        no: do not build the C++ library (libc++, libc++abi and
+#                 libunwind, with tools/build-libcxx.sh). It needs the
+#                 runtimes, libcxx, libcxxabi and libunwind of LLVM_SRC.
 #
 # OUT gets the layout clang's FreeBSD, NetBSD or OpenBSD driver links against (pass
 # it with --sysroot):
@@ -35,7 +38,9 @@
 #                 OpenBSD: crt0.o and rcrt0.o (the start code, for
 #                 -no-pie and for the default static PIE), libc.a, libm.a,
 #                 libcompiler_rt.a (compiler-rt's builtins, as on OpenBSD
-#                 itself) and empty crtbegin.o and crtend.o.
+#                 itself) and empty crtbegin.o, crtend.o and libpthread.a.
+#   usr/include/c++/v1/, usr/lib/libc++.a and the other C++ libraries:
+#                 refer to tools/build-libcxx.sh.
 #
 # Everything in it can be redistributed. Nothing from the BSDs is used.
 set -e
@@ -82,7 +87,7 @@ rm -rf "$pb" "$pi"
 meson setup "$pb" "$PICOLIBC_SRC" \
   --cross-file "$PICOLIBC_SRC/scripts/cross-clang-$triple.txt" \
   -Dos-bsd=true -Dmultilib=false -Dpicocrt=false \
-  -Dsemihost=false -Dtests=false -Dposix-console=true -Dsingle-thread=true \
+  -Dsemihost=false -Dtests=false -Dposix-console=true -Dsingle-thread=true -Dmb-capable=true \
   -Dthread-local-storage=false -Dspecsdir=none \
   --prefix="$pi" >"$WORK/picolibc.log" 2>&1 ||
   { tail -20 "$WORK/picolibc.log"; exit 1; }
@@ -148,8 +153,11 @@ if [ "$BSD" = netbsd ]; then
   "$BIN/llvm-ar" rc "$out/usr/lib/libgcc_eh.a"
   crts="crti crtn crtbegin crtend"
 elif [ "$BSD" = openbsd ]; then
-  # OpenBSD's driver links -lcompiler_rt.
+  # OpenBSD's driver links -lcompiler_rt, and -lpthread for C++. The C
+  # library is for one thread: libpthread.a is empty.
   cp "$lib" "$out/usr/lib/libcompiler_rt.a"
+  rm -f "$out/usr/lib/libpthread.a"
+  "$BIN/llvm-ar" rc "$out/usr/lib/libpthread.a"
   crts="crtbegin crtend"
 else
   cp "$lib" "$out/usr/lib/libgcc.a"
@@ -164,4 +172,10 @@ fi
 for f in $crts; do
   : | "$BIN/clang" --target=$triple $flags -x c -c - -o "$out/usr/lib/$f.o"
 done
+
+# The C++ library.
+if [ "${CXXLIB:-yes}" != no ]; then
+  BIN=$BIN LLVM_SRC=$LLVM_SRC TARGET=$triple FLAGS=$flags WORK=$WORK/libcxx \
+    sh "$(dirname "$0")/../tools/build-libcxx.sh" "$out"
+fi
 echo "sysroot written to $out"

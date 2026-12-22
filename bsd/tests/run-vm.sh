@@ -8,7 +8,8 @@
 #   TARGET=... CC=.../bin/clang SYSROOT=... bsd/tests/run-vm.sh OUT [SYSTEM MEDIA]
 #
 # TARGET is the target triple (for example mipsel-unknown-netbsd), CC is
-# clang from clang-retro/llvm and SYSROOT the sysroot made by
+# clang from clang-retro/llvm (CXX, default $CC++, is clang++; CXXTEST=no
+# skips the C++ test) and SYSROOT the sysroot made by
 # build-sysroot.sh for TARGET. OUT gets the programs (OUT/progs) and the
 # console output (OUT/console.log). SYSTEM and MEDIA are the arguments of
 # bsd-vm.py; tools/fetch-bsd-media.sh gets MEDIA. Without them, the script
@@ -16,6 +17,7 @@
 set -e
 here=$(cd "$(dirname "$0")/.." && pwd)
 CC=${CC:-clang}
+CXX=${CXX:-${CC}++}
 : "${TARGET:?set TARGET}" "${SYSROOT:?set SYSROOT}"
 out=${1:?usage: run-vm.sh OUT [SYSTEM MEDIA]}
 system=$2 media=$3
@@ -59,13 +61,13 @@ add() {
   while [ $# -gt 0 ] && [ "$1" != -- ]; do cflags="$cflags $1"; shift; done
   [ $# -gt 0 ] && shift
   args="$*"
-  if $CC $flags $cflags "$src" -o "$p/$name"; then
+  if ${compiler:-$CC} $flags $cflags "$src" -o "$p/$name"; then
     ok "build $name"
   else
     bad "build $name"
     return 0
   fi
-  echo "echo '=== $name'; ABITEST=yes ./$name $args; echo \"=== status \$?\"" >>"$p/run.sh"
+  echo "echo '=== $name'; ABITEST=yes ${runenv:-}./$name $args; echo \"=== status \$?\"" >>"$p/run.sh"
   printf '%s|%s|%s\n' "$name" "$status" "$text" >>"$out/tests.txt"
 }
 printf 'int main(void) { return 3; }\n' >"$out/exit3.c"
@@ -75,6 +77,16 @@ done
 add hello 0 "Hello, world from ./hello! 42 123456789 3.25" "$here/examples/hello.c" -O2
 add exit3 3 "" "$out/exit3.c" -O2
 add posixtest 0 "posixtest: done, 0 failures" "$here/../examples/posixtest.c" -O2
+# C++26 with libc++ (examples/cxx26test.cpp). The time zone database
+# (tzdata.zi) goes into the VM with the programs. On m68k and MIPS,
+# clang's NetBSD default is libstdc++, so -stdlib=libc++ is necessary.
+if [ "${CXXTEST:-yes}" != no ]; then
+  compiler=$CXX runenv="TZDIR=. "
+  cp "$SYSROOT/usr/share/zoneinfo/tzdata.zi" "$p/"
+  add cxx26test 0 "cxx26test: static destructor ran" "$here/../examples/cxx26test.cpp" \
+    -stdlib=libc++ -std=c++26 -fexperimental-library -O2
+  compiler= runenv=
+fi
 
 [ -n "$system" ] || exit $fail
 
