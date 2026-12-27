@@ -13,5 +13,5 @@ and runs programs in it from the host.
 
 For 32-bit x86, use `ARCH=x86` and `--target=i586-pc-haiku`.
 
-See [Using the Haiku SDK](../docs/haiku-using.md) and
+Refer to [Using the Haiku SDK](../docs/haiku-using.md) and
 [Running programs in Haiku](../docs/haiku-running.md).

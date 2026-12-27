@@ -20,5 +20,5 @@ The IA-64 back end writes assembly only, thus the GNU binutils for
 `ia64-unknown-linux-gnu` must be on `PATH`. The tests run the programs in
 Ski, an IA-64 simulator.
 
-See [Using the Linux SDK](../docs/linux-using.md) and
+Refer to [Using the Linux SDK](../docs/linux-using.md) and
 [Running Linux programs](../docs/linux-running.md).
