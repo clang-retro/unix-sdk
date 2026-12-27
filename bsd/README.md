@@ -19,5 +19,5 @@ Nothing from the BSDs is in the sysroot.
 The tests run the programs in bsdrun (32-bit x86, on Linux) and on the
 real kernels of the BSDs in QEMU.
 
-See [Using the BSD SDK](../docs/bsd-using.md) and
+Refer to [Using the BSD SDK](../docs/bsd-using.md) and
 [Running BSD programs](../docs/bsd-running.md).

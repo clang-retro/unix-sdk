@@ -143,7 +143,7 @@ builtins), as on OpenBSD.
 - NetBSD: the old `stat` (`__stat13`) and a 32-bit `gettimeofday`.
   NetBSD 3.0 and 5.0 and later keep them under `COMPAT_30` and
   `COMPAT_50`, which the GENERIC kernels have.
-- OpenBSD 3.4 to 8.0 on 32-bit x86. See [Running BSD programs](bsd-running.md)
+- OpenBSD 3.4 to 8.0 on 32-bit x86. Refer to [Running BSD programs](bsd-running.md)
   for the releases that the tests use.
 
 ## Not there yet
